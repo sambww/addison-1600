@@ -1,0 +1,9 @@
+{
+  "name": "Addison 1600 — Digital SAT Mastery Suite",
+  "short_name": "Addison 1600",
+  "description": "Personalized 1600-Caliber Digital SAT Adaptive Simulator, Desmos Speed-Run Lab, Trap-DNA Diagnostics, and AI Question Cloner.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb"
+}

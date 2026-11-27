@@ -1,0 +1,3465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Addison 1600 — Digital SAT Strategy Coach &amp; Look-Watch-Write Studio</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* ================================================================= */
+    /* 🍬 CANDY CRUSH KINGDOM WORLD BACKGROUND & 3D JELLY GAME UX        */
+    /* ================================================================= */
+    :root {
+      --background: #1a0b2e;
+      --foreground: #fffdf9;
+      --card: rgba(38, 18, 66, 0.88);
+      --border: rgba(244, 114, 182, 0.38);
+      --muted-foreground: #e9d5ff;
+    }
+    body.candy-world-light {
+      --background: #fdf2f8;
+      --foreground: #3b0764;
+      --card: rgba(255, 255, 255, 0.92);
+      --border: rgba(236, 72, 153, 0.35);
+      --muted-foreground: #7e22ce;
+    }
+    @keyframes skyGradientFlow {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    body {
+      background:
+        radial-gradient(circle at 15% 18%, rgba(236, 72, 153, 0.38) 0%, transparent 42%),
+        radial-gradient(circle at 85% 22%, rgba(245, 158, 11, 0.32) 0%, transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.28) 0%, transparent 48%),
+        linear-gradient(145deg, #2e0f4c 0%, #1d1145 40%, #3b0d54 75%, #16092b 100%) !important;
+      background-attachment: fixed !important;
+      color: var(--foreground);
+      min-height: 100vh;
+    }
+    body.candy-world-light {
+      background:
+        radial-gradient(circle at 18% 15%, rgba(244, 114, 182, 0.45) 0%, transparent 42%),
+        radial-gradient(circle at 82% 20%, rgba(251, 191, 36, 0.40) 0%, transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.35) 0%, transparent 48%),
+        linear-gradient(160deg, #fbcfe8 0%, #fde68a 45%, #e9d5ff 80%, #bae6fd 100%) !important;
+      background-attachment: fixed !important;
+    }
+
+    @keyframes floatCandyOrb {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      50% { transform: translateY(-18px) rotate(8deg) scale(1.06); }
+    }
+    @keyframes driftCloud {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(26px); }
+    }
+    .floating-candy-item {
+      animation: floatCandyOrb 5.5s ease-in-out infinite;
+      pointer-events: none;
+      user-select: none;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+    }
+    .drifting-cloud {
+      animation: driftCloud 9s ease-in-out infinite;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* 3D Glossy Candy Frame for Cards */
+    .bg-\[var\(--card\)\] {
+      backdrop-filter: blur(14px);
+      border-width: 3px !important;
+      border-color: rgba(244, 114, 182, 0.42) !important;
+      box-shadow:
+        0 10px 0 rgba(18, 5, 36, 0.45),
+        0 18px 38px -6px rgba(236, 72, 153, 0.28),
+        inset 0 2px 0 rgba(255, 255, 255, 0.28) !important;
+    }
+
+    /* 3D Glossy Jelly Buttons (Signature Candy Crush Top Shine + Bottom Lip) */
+    .jelly-btn {
+      position: relative;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), 0 10px 20px rgba(0, 0, 0, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.65);
+      transition: all 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+    .jelly-btn::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 8%;
+      right: 8%;
+      height: 38%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.05) 100%);
+      pointer-events: none;
+    }
+    .jelly-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      filter: brightness(1.06);
+    }
+    .jelly-btn:active {
+      transform: translateY(3px) scale(0.98);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    /* Candy-Cane Striped Progress & Saga Trail */
+    @keyframes candyStripeMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 40px 0; }
+    }
+    .candy-stripe-bar {
+      background-image: linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0.28) 25%,
+        transparent 25%,
+        transparent 50%,
+        rgba(255, 255, 255, 0.28) 50%,
+        rgba(255, 255, 255, 0.28) 75%,
+        transparent 75%,
+        transparent
+      );
+      background-size: 28px 28px;
+      animation: candyStripeMove 1.2s linear infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.03); }
+    }
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes voiceWave {
+      0%, 100% { height: 10px; }
+      50% { height: 34px; }
+    }
+    .animate-fade-in {
+      animation: slideUpFade 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .glow-orb {
+      animation: pulseGlow 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .voice-bar {
+      width: 5px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #f472b6 0%, #34d399 100%);
+      height: 10px;
+      transition: height 0.15s ease;
+    }
+    .speaking .voice-bar:nth-child(1) { animation: voiceWave 0.65s ease-in-out infinite 0.0s; }
+    .speaking .voice-bar:nth-child(2) { animation: voiceWave 0.65s ease-in-out infinite 0.12s; }
+    .speaking .voice-bar:nth-child(3) { animation: voiceWave 0.65s ease-in-out infinite 0.24s; }
+    .speaking .voice-bar:nth-child(4) { animation: voiceWave 0.65s ease-in-out infinite 0.08s; }
+    .speaking .voice-bar:nth-child(5) { animation: voiceWave 0.65s ease-in-out infinite 0.20s; }
+
+    .nav-pill {
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      border-width: 2px !important;
+    }
+    .nav-pill:hover {
+      transform: translateY(-2px) scale(1.03);
+    }
+    .nav-pill.active {
+      background: linear-gradient(180deg, #ff5db1 0%, #db2777 55%, #9d174d 100%) !important;
+      color: #ffffff !important;
+      border-color: #fbcfe8 !important;
+      box-shadow: 0 6px 0 #831843, 0 10px 22px rgba(236, 72, 153, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.65) !important;
+    }
+    .mode-switch-btn {
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .mode-switch-btn.active-drive {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #065f46, inset 0 2px 0 rgba(255, 255, 255, 0.5);
+    }
+    .mode-switch-btn.active-desk {
+      background: linear-gradient(180deg, #ec4899 0%, #7c3aed 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #4c1d95, inset 0 2px 0 rgba(255, 255, 255, 0.5);
+    }
+    .stage-pill.active {
+      background: linear-gradient(180deg, #f472b6 0%, #7c3aed 100%);
+      color: #ffffff;
+      border-color: #fbcfe8;
+      box-shadow: 0 4px 0 #4c1d95;
+    }
+    .watch-step-btn.active {
+      background: linear-gradient(180deg, #fbbf24 0%, #ea580c 100%);
+      color: #ffffff;
+      border-color: #fde68a;
+      box-shadow: 0 4px 0 #9a3412;
+    }
+    .scenario-btn.active {
+      background: linear-gradient(180deg, #ec4899 0%, #7c3aed 100%);
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .choice-card {
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+    }
+    .choice-card:hover:not(.eliminated) {
+      transform: translateY(-2px) scale(1.01);
+      border-color: rgba(244, 114, 182, 0.75);
+      box-shadow: 0 6px 0 rgba(236, 72, 153, 0.35);
+    }
+    .choice-card.selected {
+      border-color: #f472b6;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.25) 0%, rgba(124, 58, 237, 0.2) 100%);
+      box-shadow: 0 0 0 2px #f472b6, 0 6px 0 #9d174d;
+    }
+    .choice-card.eliminated {
+      opacity: 0.38;
+      filter: grayscale(0.6);
+    }
+    .choice-card.eliminated .choice-text {
+      text-decoration: line-through;
+    }
+    .grid-paper {
+      background-image: radial-gradient(rgba(244, 114, 182, 0.28) 1.5px, transparent 1.5px);
+      background-size: 18px 18px;
+    }
+    input[type="range"] {
+      accent-color: #ec4899;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @keyframes candyPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.06) rotate(-0.8deg); }
+      70% { transform: scale(0.98) rotate(0.5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    @keyframes candyShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-9px) rotate(-1deg); }
+      40% { transform: translateX(8px) rotate(1deg); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(5px); }
+    }
+    @keyframes avatarBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-9px) scale(1.1); }
+    }
+    @keyframes calloutPop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(-8deg); }
+      25% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(3deg); }
+      50% { opacity: 1; transform: translate(-50%, -50%) scale(1.0) rotate(-1deg); }
+      80% { opacity: 1; transform: translate(-50%, -55%) scale(1.04); }
+      100% { opacity: 0; transform: translate(-50%, -75%) scale(0.85); }
+    }
+    @keyframes chestWiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-10deg) scale(1.14); }
+      75% { transform: rotate(10deg) scale(1.14); }
+    }
+    @keyframes rainbowFrenzyBorder {
+      0%, 100% { box-shadow: 0 0 0 3px #f59e0b, 0 0 32px rgba(245, 158, 11, 0.65); }
+      50% { box-shadow: 0 0 0 4px #ec4899, 0 0 42px rgba(236, 72, 153, 0.75); }
+    }
+    .candy-pop-anim { animation: candyPop 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+    .candy-shake-anim { animation: candyShake 0.42s ease-in-out; }
+    .avatar-bounce { animation: avatarBounce 1.35s ease-in-out infinite; }
+    .chest-ready-wiggle { animation: chestWiggle 0.65s ease-in-out infinite; }
+    .sugar-frenzy-glow { animation: rainbowFrenzyBorder 1.4s ease-in-out infinite; }
+
+    /* Glossy 3D Candy Nodes on the Saga Map */
+    .saga-node {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow:
+        0 8px 0 rgba(15, 5, 30, 0.55),
+        0 14px 24px -2px rgba(236, 72, 153, 0.55),
+        inset 0 3px 0 rgba(255, 255, 255, 0.75);
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+    }
+    .saga-node::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 14%;
+      right: 14%;
+      height: 34%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.0) 100%);
+      pointer-events: none;
+    }
+    .saga-node:hover {
+      transform: translateY(-6px) scale(1.12);
+    }
+    .saga-node:active {
+      transform: translateY(3px) scale(0.96);
+      box-shadow: 0 2px 0 rgba(15, 5, 30, 0.55);
+    }
+    .booster-btn {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+    }
+    .booster-btn:hover:not(:disabled) {
+      transform: translateY(-4px) scale(1.06);
+    }
+    .booster-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+    }
+    .ice-frozen-bar {
+      background: linear-gradient(90deg, #06b6d4 0%, #38bdf8 50%, #a5f3fc 100%) !important;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.7);
+    }
+    @keyframes auroraShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .saga-kingdom-backdrop {
+      background:
+        radial-gradient(circle at 20% 25%, rgba(244, 114, 182, 0.38) 0%, transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(251, 191, 36, 0.34) 0%, transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(52, 211, 153, 0.32) 0%, transparent 50%),
+        linear-gradient(135deg, rgba(88, 28, 135, 0.75) 0%, rgba(157, 23, 77, 0.68) 50%, rgba(49, 46, 129, 0.78) 100%);
+      background-size: 220% 220%;
+      animation: auroraShift 8s ease infinite;
+      box-shadow: inset 0 0 40px rgba(244, 114, 182, 0.25);
+    }
+  </style>
+</head>
+<body class="antialiased p-3 md:p-6 selection:bg-pink-500/30 relative overflow-x-hidden">
+
+  <!-- 🍭 ENCHANTED CANDY KINGDOM FLOATING WORLD BACKDROP DECORATIONS -->
+  <div id="candy-floating-bg-decor" class="fixed inset-0 pointer-events-none overflow-hidden" style="z-index: 0;">
+    <!-- Drifting Pastel Candy Clouds -->
+    <div class="drifting-cloud absolute top-8 left-[4%] text-5xl opacity-25">☁️</div>
+    <div class="drifting-cloud absolute top-24 right-[6%] text-6xl opacity-20" style="animation-delay: -3s;">☁️</div>
+    <div class="drifting-cloud absolute bottom-32 left-[12%] text-6xl opacity-15" style="animation-delay: -5s;">☁️</div>
+    <!-- Floating 3D Candy, Gems, Stars & Crowns -->
+    <div class="floating-candy-item absolute top-[14%] left-[2%] text-3xl opacity-45">🍬</div>
+    <div class="floating-candy-item absolute top-[28%] right-[2.5%] text-3xl opacity-45" style="animation-delay: -1.4s;">🍭</div>
+    <div class="floating-candy-item absolute top-[56%] left-[1.5%] text-3xl opacity-40" style="animation-delay: -2.8s;">💎</div>
+    <div class="floating-candy-item absolute top-[68%] right-[2%] text-3xl opacity-45" style="animation-delay: -0.9s;">⭐</div>
+    <div class="floating-candy-item absolute bottom-[10%] left-[4%] text-3xl opacity-40" style="animation-delay: -3.6s;">👑</div>
+    <div class="floating-candy-item absolute bottom-[14%] right-[4%] text-3xl opacity-40" style="animation-delay: -2.1s;">🩰</div>
+    <!-- Rolling Candy Kingdom Hills at Bottom of Viewport -->
+    <svg class="absolute bottom-0 inset-x-0 w-full h-36 opacity-30" viewBox="0 0 1440 200" preserveAspectRatio="none">
+      <path fill="#ec4899" d="M0,96L80,106.7C160,117,320,139,480,133.3C640,128,800,96,960,90.7C1120,85,1280,107,1360,117.3L1440,128L1440,200L0,200Z"></path>
+      <path fill="#8b5cf6" opacity="0.7" d="M0,144L120,133.3C240,123,480,101,720,106.7C960,112,1200,144,1320,160L1440,176L1440,200L0,200Z"></path>
+    </svg>
+  </div>
+
+  <!-- 🎆 FULL-SCREEN 60FPS PYROTECHNIC FIREWORKS & SHOCKWAVE CANVAS -->
+  <canvas id="fireworks-stage-canvas" class="fixed inset-0 w-screen h-screen pointer-events-none" style="z-index: 9998;"></canvas>
+
+  <!-- ✨ FULL-SCREEN AURORA CELEBRATION FLASH OVERLAY -->
+  <div id="screen-flash-aura" class="fixed inset-0 pointer-events-none opacity-0 transition-opacity duration-500"
+       style="z-index: 9997; background: radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.34), rgba(236, 72, 153, 0.24), transparent 72%);"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden px-5 py-3.5 rounded-2xl bg-gradient-to-r from-pink-600 via-fuchsia-600 to-indigo-600 border-2 border-white/60 text-white shadow-2xl text-xs font-black flex items-center gap-2.5 animate-fade-in">
+    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/25">🍬</span>
+    <span id="toast-text">Action completed!</span>
+  </div>
+
+  <!-- 🍬 CANDY-CRUSH CENTER-SCREEN CALLOUT SPLASH ("SWEET!", "TASTY!", "DIVINE!", "SUGAR CRUSH 1600!") -->
+  <div id="candy-callout-overlay" class="fixed left-1/2 top-1/2 z-50 hidden pointer-events-none select-none text-center" style="z-index: 9999;">
+    <div id="candy-callout-badge" class="px-8 py-4 rounded-3xl bg-gradient-to-b from-amber-300 via-pink-500 to-purple-700 text-white font-black text-2xl md:text-5xl tracking-tight shadow-2xl border-4 border-white">
+      🍬 SWEET! 2x COMBO!
+    </div>
+    <div id="candy-callout-sub" class="mt-2 inline-block px-5 py-1.5 rounded-full bg-black/85 border-2 border-amber-400 text-amber-300 text-xs md:text-base font-black shadow-xl">
+      ⭐⭐⭐ +225 XP • +35 💎 Gems!
+    </div>
+  </div>
+
+  <!-- 🎡 DAILY 1600 BOOSTER SPIN WHEEL MODAL -->
+  <div id="wheel-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-[var(--card)] border-4 border-amber-400 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 text-center relative animate-fade-in">
+      <button onclick="toggleBoosterWheelModal()" class="absolute top-4 right-4 px-2.5 py-1 rounded-xl bg-rose-500 text-white text-xs font-black">✕</button>
+      <div class="space-y-1">
+        <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider">🎡 Daily Candy-Crush Jackpot</span>
+        <h3 class="text-xl font-black text-[var(--foreground)]">Addison's 1600 Booster Wheel</h3>
+        <p class="text-xs text-[var(--muted-foreground)]">Spin for free Power-Up Boosters (Lollipop Trap Hammers, Time Freeze Ice Bombs &amp; Bonus Gems)!</p>
+      </div>
+
+      <!-- Visual Wheel -->
+      <div class="relative mx-auto w-52 h-52 flex items-center justify-center">
+        <div class="absolute -top-3 z-20 text-2xl">🔻</div>
+        <div id="booster-wheel-disc" class="w-48 h-48 rounded-full border-4 border-amber-400 shadow-xl flex items-center justify-center relative overflow-hidden"
+             style="transition: transform 2.4s cubic-bezier(0.15, 0.85, 0.25, 1); background: conic-gradient(#ec4899 0deg 60deg, #6366f1 60deg 120deg, #10b981 120deg 180deg, #f59e0b 180deg 240deg, #8b5cf6 240deg 300deg, #06b6d4 300deg 360deg);">
+          <div class="w-16 h-16 rounded-full bg-white text-slate-900 font-black text-xs flex flex-col items-center justify-center shadow-md border-2 border-amber-400 z-10">
+            <span>1600</span>
+            <span>SPIN</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="wheel-prize-readout" class="p-3 rounded-2xl bg-[var(--background)] border border-[var(--border)] text-xs font-extrabold text-amber-400">
+        🎁 Ready to Spin! Guaranteed Booster + Gems Inside
+      </div>
+
+      <button id="btn-spin-wheel-now" onclick="spinDailyBoosterWheel()" class="jelly-btn w-full py-3.5 rounded-2xl bg-gradient-to-b from-amber-400 via-pink-500 to-rose-600 text-white font-black text-sm shadow-lg">
+        🎰 SPIN THE 1600 WHEEL NOW!
+      </button>
+    </div>
+  </div>
+
+  <div class="relative z-10 max-w-6xl mx-auto space-y-5">
+
+    <!-- ================================================================= -->
+    <!-- 🍬 TOP GAME HUD BAR (CANDY CRUSH / ROYAL MATCH / DUOLINGO STYLE)  -->
+    <!-- ================================================================= -->
+    <header class="relative overflow-hidden bg-[var(--card)] rounded-3xl p-4 md:p-6 shadow-2xl space-y-4">
+      <!-- Top Row: Game Logo + Availability Mode + World Backdrop Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-b from-amber-300 via-pink-500 to-purple-700 border-2 border-white flex items-center justify-center text-2xl shadow-lg">
+            🍬
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl md:text-3xl font-black tracking-tight text-white drop-shadow">
+                ADDISON <span class="bg-gradient-to-r from-amber-300 via-pink-400 to-emerald-300 bg-clip-text text-transparent">1600 CRUSH</span>
+              </h1>
+              <span id="hero-mode-badge" class="px-2.5 py-0.5 rounded-full bg-pink-500/25 border border-pink-300/50 text-pink-200 text-[11px] font-black uppercase">
+                👑 Candy Saga Mode
+              </span>
+            </div>
+            <p id="current-mode-caption" class="text-xs text-[var(--muted-foreground)] font-semibold">
+              Crush SAT Traps • Collect ⭐⭐⭐ Stars • Unlock Real Rewards on the Road to 1600!
+            </p>
+          </div>
+        </div>
+
+        <!-- Mode Switcher (Phone/iPad vs Tesla Driving vs Tesla Screen) + Light/Dark Candy World -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <div class="inline-flex flex-wrap p-1 rounded-2xl bg-black/35 border border-white/20 gap-1">
+            <button id="global-btn-desk" onclick="setAvailabilityMode('look-watch-write')" class="mode-switch-btn active-desk px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1">
+              <span>📱</span> Play Mode
+            </button>
+            <button id="global-btn-drive" onclick="setAvailabilityMode('driving')" class="mode-switch-btn px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1 text-pink-200">
+              <span>🚗</span> Tesla Audio
+            </button>
+            <button id="global-btn-tesla-screen" onclick="setAvailabilityMode('tesla-screen')" class="mode-switch-btn px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1 text-pink-200">
+              <span>🖥️</span> Tesla Screen
+            </button>
+          </div>
+          <button onclick="document.body.classList.toggle('candy-world-light')" class="jelly-btn px-3 py-1.5 rounded-xl bg-gradient-to-b from-purple-500 to-indigo-700 text-white text-xs font-black" title="Switch Cotton-Candy Daylight vs. Starlight Night World!">
+            🌈 Sky Theme
+          </button>
+        </div>
+      </div>
+
+      <!-- Second Row: Glossy 3D Candy Crush Resource Counters (Level, Hearts, Star Chest, Gems, Combo, Score Ring) -->
+      <div id="gamification-hud-bar" class="p-3 md:px-4 rounded-2xl bg-black/30 border-2 border-pink-400/35 flex flex-wrap items-center justify-between gap-3">
+        <!-- Player Level Shield & Striped Candy XP Bar -->
+        <div class="flex items-center gap-3 min-w-[210px] flex-1">
+          <div class="jelly-btn w-12 h-12 rounded-2xl bg-gradient-to-b from-amber-300 via-amber-500 to-orange-600 text-slate-950 flex items-center justify-center text-base font-black shrink-0" id="hud-level-circle">
+            L7
+          </div>
+          <div class="space-y-1 flex-1">
+            <div class="flex items-center justify-between text-xs">
+              <span id="hud-rank-title" class="font-black text-amber-300">Level 7 • Prima Strategist</span>
+              <span id="hud-xp-text" class="font-mono font-black text-pink-300">1,450 / 2,400 XP</span>
+            </div>
+            <div class="w-full h-3.5 rounded-full bg-black/50 overflow-hidden border-2 border-white/30 p-0.5">
+              <div id="hud-xp-bar" class="h-full rounded-full candy-stripe-bar bg-gradient-to-r from-pink-500 via-amber-400 to-emerald-400 transition-all duration-300" style="width: 62%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Glossy Game Resource Pills (Hearts • Star Chest • Wheel • Fireworks • Gems • Combo) -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="refillHeartsWithClone()" class="jelly-btn px-3 py-1.5 rounded-2xl bg-gradient-to-b from-rose-500 to-red-700 text-white text-xs font-black flex items-center gap-1.5" title="5-Heart Shield — Tap to Refill via Instant Twin Clone!">
+            <span id="hud-hearts-display">❤️❤️❤️❤️❤️</span>
+            <span id="hud-hearts-count" class="font-mono bg-black/30 px-1.5 py-0.5 rounded-md">5/5</span>
+          </button>
+
+          <button onclick="claimStarTreasureChest()" id="btn-star-chest" class="jelly-btn px-3 py-1.5 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-600 text-slate-950 text-xs font-black flex items-center gap-1.5" title="Earn 9 Stars to Crack Open the Golden Star Loot Chest!">
+            <span id="star-chest-icon" class="text-sm">🎁</span>
+            <span>Chest: <span id="hud-stars-val">6</span>/9 ⭐</span>
+          </button>
+
+          <button onclick="toggleBoosterWheelModal()" class="jelly-btn px-3 py-1.5 rounded-2xl bg-gradient-to-b from-fuchsia-400 via-pink-500 to-rose-600 text-white text-xs font-black flex items-center gap-1.5">
+            <span>🎡</span> Spin Wheel
+          </button>
+
+          <button onclick="triggerGrandFinaleFireworksShow()" class="jelly-btn px-3 py-1.5 rounded-2xl bg-gradient-to-b from-indigo-400 via-purple-600 to-pink-600 text-white text-xs font-black flex items-center gap-1.5" title="Launch Full-Screen 1600 Fireworks Show!">
+            <span>🎆</span> Fireworks!
+          </button>
+
+          <button onclick="switchTab('genius', document.getElementById('nav-tab-genius'))" class="jelly-btn px-3 py-1.5 rounded-2xl bg-gradient-to-b from-emerald-400 to-teal-700 text-white text-xs font-black flex items-center gap-1.5" title="Click to Redeem Gems in Reward Vault">
+            <span>💎</span> <span id="hud-gems-val">350</span> <span class="bg-white/25 px-1 rounded text-[10px]">+</span>
+          </button>
+
+          <div id="hud-combo-pill" class="px-3 py-1.5 rounded-2xl bg-indigo-500/30 border-2 border-indigo-300/50 text-indigo-200 text-xs font-black flex items-center gap-1">
+            <span>⚡</span> <span id="hud-combo-val">1x</span>
+          </div>
+
+          <div class="px-2.5 py-1.5 rounded-2xl bg-amber-500/25 border-2 border-amber-400/50 text-amber-300 text-xs font-black flex items-center gap-1" title="Daily Tesla & Study Streak">
+            <span>🔥</span> <span id="hud-streak-val">12</span>d
+          </div>
+        </div>
+
+        <!-- Score Crown Pill -->
+        <div class="flex items-center gap-2.5 bg-black/40 border-2 border-amber-400/60 rounded-2xl px-3.5 py-1.5">
+          <div class="relative w-11 h-11 flex items-center justify-center shrink-0">
+            <svg class="w-11 h-11 -rotate-90" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="8" />
+              <circle id="score-ring-circle" cx="40" cy="40" r="33" fill="none" stroke="url(#scoreGrad)" stroke-width="8"
+                      stroke-linecap="round" stroke-dasharray="207.3" stroke-dashoffset="12.4" />
+              <defs>
+                <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f472b6" />
+                  <stop offset="50%" stop-color="#fbbf24" />
+                  <stop offset="100%" stop-color="#34d399" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <span class="absolute text-[11px] font-black text-amber-300">👑</span>
+          </div>
+          <div class="leading-tight">
+            <div class="text-sm font-black text-white"><span id="stat-projected">1570</span><span class="text-[10px] text-amber-300">/1600</span></div>
+            <div class="text-[10px] font-bold text-pink-200">R&amp;W <span id="stat-rw">780</span> • M <span id="stat-math">790</span></div>
+            <div id="mastery-count-label" class="text-[10px] font-extrabold text-emerald-300">3 Bosses to 1600!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collectible Badges + Game World Navigation Dock -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex flex-wrap gap-2">
+          <button id="nav-tab-lww" onclick="switchTab('lww', this)" class="nav-pill active px-4 py-2 rounded-2xl border border-pink-300 text-xs font-black flex items-center gap-1.5">
+            <span>🗺️</span> 1. Candy Saga Map &amp; Play
+          </button>
+          <button id="nav-tab-simulator" onclick="switchTab('simulator', this)" class="nav-pill px-3.5 py-2 rounded-2xl border border-[var(--border)] bg-[var(--background)] text-xs font-black flex items-center gap-1.5">
+            <span>👹</span> 2. Boss Timed Arena (+Clutch)
+          </button>
+          <button id="nav-tab-tesla" onclick="switchTab('tesla', this)" class="nav-pill px-3.5 py-2 rounded-2xl border border-[var(--border)] bg-[var(--background)] text-xs font-black flex items-center gap-1.5">
+            <span>🚗</span> 3. Tesla Voice Co-Pilot
+          </button>
+          <button id="nav-tab-desmos" onclick="switchTab('desmos', this)" class="nav-pill px-3.5 py-2 rounded-2xl border border-[var(--border)] bg-[var(--background)] text-xs font-black flex items-center gap-1.5">
+            <span>📈</span> 4. Desmos 10s Power-Up
+          </button>
+          <button id="nav-tab-genius" onclick="switchTab('genius', this)" class="nav-pill px-3.5 py-2 rounded-2xl border border-amber-400 bg-amber-500/20 text-amber-300 text-xs font-black flex items-center gap-1.5">
+            <span>🎁</span> 5. Gem Vault &amp; 10x Lab
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span id="badge-speed" class="px-2 py-1 rounded-lg bg-black/30 border border-white/15 opacity-50 font-bold" title="Solve a quiz question in under 15 seconds">⚡ Speed</span>
+          <span id="badge-assassin" class="px-2 py-1 rounded-lg bg-black/30 border border-white/15 opacity-50 font-bold" title="Expose all 3 traps in Spot the Assassin">🕵️‍♀️ Assassin</span>
+          <span id="badge-feynman" class="px-2 py-1 rounded-lg bg-black/30 border border-white/15 opacity-50 font-bold" title="Complete a Reverse-Tutor Feynman Voice Challenge">🧠 Feynman</span>
+          <span id="badge-boss" class="px-2 py-1 rounded-lg bg-black/30 border border-white/15 opacity-50 font-bold" title="Master a full 3-question module quiz">👑 Boss</span>
+          <button onclick="toggleRefModal()" class="jelly-btn px-3 py-1 rounded-xl bg-gradient-to-b from-indigo-500 to-indigo-700 text-white text-xs font-black">
+            📐 Cheat Sheet
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- TAB 1: ADDISON'S 1600 CRUSH SAGA MAP, LESSONS & BOOSTED QUIZZES   -->
+    <!-- ================================================================= -->
+    <section id="tab-lww" class="space-y-5 animate-fade-in">
+
+      <!-- 🗺️ CANDY-CRUSH KINGDOM SAGA WORLD MAP STAGE -->
+      <div class="bg-[var(--card)] rounded-3xl p-5 md:p-6 shadow-2xl space-y-4 relative overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-b from-pink-400 to-rose-600 border-2 border-white flex items-center justify-center text-xl shadow-md">
+              🗺️
+            </div>
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black uppercase tracking-wider">
+                🍓 KINGDOM MAP • 3 WORLDS • 9 SAGA LEVELS TO 1600
+              </span>
+              <h2 class="text-base md:text-xl font-black text-white mt-0.5 drop-shadow">
+                Tap Any Glossy Candy Level Node Below or Press <span class="text-amber-300">▶ PLAY NOW</span>!
+              </h2>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="jumpToLessonQuiz()" class="jelly-btn px-5 py-2.5 rounded-2xl bg-gradient-to-b from-emerald-400 via-green-500 to-emerald-700 text-white text-xs md:text-sm font-black flex items-center gap-1.5">
+              <span>▶</span> PLAY ACTIVE LEVEL NOW!
+            </button>
+            <button onclick="startGuidedLessonHere()" class="jelly-btn px-4 py-2.5 rounded-2xl bg-gradient-to-b from-amber-300 via-amber-500 to-orange-600 text-slate-950 text-xs font-black flex items-center gap-1.5">
+              <span>📖</span> Watch Strategy First
+            </button>
+            <button id="btn-dance-recovery" onclick="togglePostDanceRecoveryMode()" class="jelly-btn px-3.5 py-2 rounded-2xl bg-gradient-to-b from-violet-500 to-purple-800 text-white text-xs font-black flex items-center gap-1.5">
+              <span>🩰</span> Post-Dance Mode: OFF
+            </button>
+            <span id="lww-lesson-pills" class="hidden"></span>
+          </div>
+        </div>
+
+        <!-- Post-Dance Recovery Banner (Hidden unless toggled) -->
+        <div id="dance-recovery-banner" class="hidden p-4 rounded-2xl bg-violet-500/20 border-2 border-violet-300/50 text-xs flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <strong class="text-amber-300">🩰 Circadian Post-Dance Recovery Active:</strong> After a 2.5-hour dance rehearsal, heavy timed tests cause burnout. Timers are relaxed to <strong>Zero-Pressure Visual Flow</strong> and <strong>8-Count Choreography Memory Anchors</strong> are highlighted!
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-violet-600 text-white font-bold">Zero-Stress Visual Mode</span>
+        </div>
+
+        <!-- 🍬 Interactive 9-Node Winding Candy Kingdom Trail (With Biome Zones & Candy-Cane Path) -->
+        <div class="saga-kingdom-backdrop relative p-5 md:p-7 rounded-3xl border-4 border-pink-300/50 overflow-x-auto">
+          <!-- Biome Zone Headers inside the Map -->
+          <div class="min-w-[700px] grid grid-cols-3 gap-3 mb-4 text-center">
+            <div class="px-3 py-1.5 rounded-2xl bg-pink-500/35 border border-pink-200/50 text-xs font-black text-white shadow">
+              🍓 WORLD 1: SYNTHESIS VALLEY (1570→1580)
+            </div>
+            <div class="px-3 py-1.5 rounded-2xl bg-indigo-500/35 border border-indigo-200/50 text-xs font-black text-white shadow">
+              🫐 WORLD 2: GRAMMAR CASTLE (1580→1590)
+            </div>
+            <div class="px-3 py-1.5 rounded-2xl bg-amber-500/35 border border-amber-200/50 text-xs font-black text-white shadow">
+              👑 WORLD 3: VIETA 1600 CITADEL (1590→1600)
+            </div>
+          </div>
+
+          <div id="saga-map-nodes-container" class="min-w-[700px] flex items-center justify-between gap-2 relative z-10 py-4">
+            <!-- Populated dynamically by renderCandySagaMap() -->
+          </div>
+        </div>
+
+        <!-- 3 World Summary Cards Below Map -->
+        <div id="course-curriculum-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <!-- Populated dynamically by renderLwwLessonPills() -->
+        </div>
+      </div>
+
+      <!-- Split-Screen: Left = STEP 1 & 2: LEARN THE LESSON & WATCH EXAMPLE, Right = STEP 3: TAKE THE 3-QUESTION MASTERY QUIZ + SCRATCHPAD -->
+      <div id="active-lesson-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- LEFT COLUMN: 📖 STEP 1 & 2 — LEARN THE STRATEGY & WATCH 4-STEP EXAMPLE (7 cols) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 shadow-sm space-y-5 relative overflow-hidden">
+            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500"></div>
+
+            <!-- Lesson Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-4">
+              <div>
+                <span id="lww-category-badge" class="text-xs font-bold uppercase tracking-wider text-indigo-500">
+                  R&amp;W Strategy • Expression of Ideas
+                </span>
+                <h2 id="lww-title" class="text-lg md:text-xl font-extrabold text-[var(--foreground)] mt-0.5">
+                  The 'Blind-to-Bullets' Rhetorical Synthesis Hack
+                </h2>
+              </div>
+              <span id="lww-time-badge" class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-500 text-xs font-bold">
+                ⏱ Saves ~3.5 mins / Module
+              </span>
+            </div>
+
+            <!-- 📖 STEP 1: THE 1600 STRATEGY RULE + 🩰 DANCER'S 8-COUNT CHOREOGRAPHY ANCHOR -->
+            <div class="p-4 rounded-2xl bg-indigo-500/5 border border-indigo-500/25 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-500">
+                  📖 STEP 1: LEARN THE 1600 STRATEGY RULE
+                </span>
+                <button onclick="speakCurrentLessonRule()" class="text-xs font-bold text-indigo-500 underline">🔊 Read Rule Aloud</button>
+              </div>
+              <p id="lww-visual-rule" class="text-xs md:text-sm font-semibold text-[var(--foreground)] leading-relaxed">
+                <!-- Populated by JS -->
+              </p>
+              <div class="p-3 rounded-xl bg-violet-500/10 border border-violet-500/25 text-xs flex items-start gap-2">
+                <span class="text-base">🩰</span>
+                <div>
+                  <span class="font-extrabold text-violet-500 uppercase tracking-wider">Dancer's 8-Count Choreography Anchor:</span>
+                  <p id="lww-dance-anchor" class="text-[var(--foreground)] font-medium mt-0.5">
+                    Count 1–2: Spot the Goal Verb ("Contrast/Difference") • Count 3–6: Sweep choices for the Pivot Word ("Whereas/Unlike") • Count 7–8: Lock in &amp; leap to next question (10s Tempo!).
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 🎬 STEP 2: INTERACTIVE 4-FRAME GUIDED LESSON WALKTHROUGH -->
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] flex items-center gap-1.5">
+                  <span>🎬</span> STEP 2: WATCH THE 4-STEP SOLVED EXAMPLE
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="playAnimatedWalkthrough()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+                    <span>▶</span> Auto-Play Lesson + Voice
+                  </button>
+                </div>
+              </div>
+
+              <!-- Step Selector Pills (Step 1 -> Step 2 -> Step 3 -> Step 4) -->
+              <div id="watch-step-buttons" class="grid grid-cols-4 gap-2">
+                <button onclick="setWatchStep(0)" class="watch-step-btn active py-2 px-2.5 rounded-xl border border-[var(--border)] text-xs font-bold text-center">
+                  1. The Trap
+                </button>
+                <button onclick="setWatchStep(1)" class="watch-step-btn py-2 px-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-bold text-center">
+                  2. 1600 Filter
+                </button>
+                <button onclick="setWatchStep(2)" class="watch-step-btn py-2 px-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-bold text-center">
+                  3. Cross Out 3
+                </button>
+                <button onclick="setWatchStep(3)" class="watch-step-btn py-2 px-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-bold text-center">
+                  4. 10s Lock-In
+                </button>
+              </div>
+
+              <!-- Animated Chalkboard / Visual Breakdown Viewport -->
+              <div id="watch-board-viewport" class="p-5 rounded-2xl bg-[var(--background)] border-2 border-indigo-500/25 space-y-3 min-h-[190px] flex flex-col justify-between">
+                <!-- Populated dynamically by JS -->
+              </div>
+
+              <!-- Button to advance directly from Lesson to Quiz -->
+              <div class="pt-1 flex items-center justify-between">
+                <span class="text-xs text-[var(--muted-foreground)]">Finished Steps 1 &amp; 2? Prove mastery on the 3-Question Quiz →</span>
+                <button onclick="jumpToLessonQuiz()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm">
+                  📝 Start 3-Question Quiz Now →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: 📝 STEP 3 — CANDY-CRUSH BOOSTED 3-LEVEL QUIZ + HESITATION RADAR + SCRATCHPAD (5 cols) -->
+        <div class="lg:col-span-5 space-y-4">
+          <div id="lesson-quiz-card" class="bg-[var(--card)] border-2 border-indigo-500/30 rounded-3xl p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-pink-500">🍬 STEP 3: 3-STAR CRUSH BLITZ QUIZ</span>
+                <h3 class="text-base font-extrabold text-[var(--foreground)]">Earn ⭐⭐⭐ Stars &amp; Crush the Boss for +10 SAT Pts</h3>
+              </div>
+              <span id="lww-quiz-progress-badge" class="px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-500 text-xs font-extrabold">
+                Question 1 of 3
+              </span>
+            </div>
+
+            <!-- 🍭 CANDY CRUSH POWER-UP BOOSTERS INVENTORY BAR -->
+            <div class="p-3 rounded-2xl bg-gradient-to-r from-pink-500/10 via-amber-500/10 to-indigo-500/10 border border-pink-500/25 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-black uppercase tracking-wider text-pink-500">🍭 Tap a Candy Booster Power-Up:</span>
+                <span id="active-booster-status" class="font-bold text-amber-500">Ready!</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button onclick="useCandyBooster('hammer')" class="booster-btn p-2 rounded-xl bg-[var(--card)] border border-pink-500/30 text-center space-y-0.5" title="Smash & Eliminate 1 Wrong Trap Choice!">
+                  <div class="text-base">🔨</div>
+                  <div class="text-[10px] font-extrabold text-[var(--foreground)]">Hammer</div>
+                  <div id="booster-count-hammer" class="text-[10px] font-mono font-black text-pink-500">x3</div>
+                </button>
+                <button onclick="useCandyBooster('freeze')" class="booster-btn p-2 rounded-xl bg-[var(--card)] border border-cyan-500/30 text-center space-y-0.5" title="Freeze the 15s Timer for Guaranteed 3 Stars!">
+                  <div class="text-base">❄️</div>
+                  <div class="text-[10px] font-extrabold text-[var(--foreground)]">Ice Freeze</div>
+                  <div id="booster-count-freeze" class="text-[10px] font-mono font-black text-cyan-500">x3</div>
+                </button>
+                <button onclick="useCandyBooster('bomb')" class="booster-btn p-2 rounded-xl bg-[var(--card)] border border-amber-500/30 text-center space-y-0.5" title="Color Bomb: Zap 2 Wrong Choices at Once!">
+                  <div class="text-base">💣</div>
+                  <div class="text-[10px] font-extrabold text-[var(--foreground)]">50/50 Bomb</div>
+                  <div id="booster-count-bomb" class="text-[10px] font-mono font-black text-amber-500">x2</div>
+                </button>
+                <button onclick="useCandyBooster('double')" class="booster-btn p-2 rounded-xl bg-[var(--card)] border border-emerald-500/30 text-center space-y-0.5" title="Sugar Rush: 2X XP & Gems on This Question!">
+                  <div class="text-base">🌟</div>
+                  <div class="text-[10px] font-extrabold text-[var(--foreground)]">2x Rush</div>
+                  <div id="booster-count-double" class="text-[10px] font-mono font-black text-emerald-500">x2</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- ⏱️ UPGRADE #3: LIVE HESITATION RADAR & 1600 PACE TIMER BAR -->
+            <div class="p-3 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-extrabold text-[var(--foreground)] flex items-center gap-1.5">
+                  <span>⏱️</span> 3-Star Speed Bar (⭐⭐⭐ ≤15s)
+                </span>
+                <span id="hesitation-timer-readout" class="font-mono font-extrabold text-emerald-500">0.0s • ⭐⭐⭐ Pace</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[var(--card)] overflow-hidden border border-[var(--border)]">
+                <div id="hesitation-progress-bar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 10%"></div>
+              </div>
+            </div>
+
+            <!-- 3-Question Level Stepper (Level 1 -> Level 2 -> Level 3 Boss) -->
+            <div class="grid grid-cols-3 gap-1.5">
+              <button id="quiz-lvl-btn-0" onclick="selectLessonQuizQuestion(0)" class="py-1.5 px-2 rounded-lg border border-indigo-500 bg-indigo-500/10 text-indigo-500 text-xs font-bold text-center">
+                Q1: Speed Check
+              </button>
+              <button id="quiz-lvl-btn-1" onclick="selectLessonQuizQuestion(1)" class="py-1.5 px-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] text-xs font-bold text-center">
+                Q2: Trap Spotter
+              </button>
+              <button id="quiz-lvl-btn-2" onclick="selectLessonQuizQuestion(2)" class="py-1.5 px-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] text-xs font-bold text-center">
+                Q3: 800 Boss
+              </button>
+            </div>
+
+            <!-- Active Quiz Question Box -->
+            <div class="p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-3">
+              <div class="flex items-center justify-between">
+                <span id="lww-quiz-difficulty-tag" class="text-xs font-bold uppercase tracking-wider text-indigo-500">
+                  ⚡ Level 1 of 3 • 700-Level Speed Recognition
+                </span>
+                <button onclick="spawnLessonQuizClone()" class="text-xs font-bold text-indigo-500 hover:underline">
+                  🔄 New Twin Question
+                </button>
+              </div>
+              <p id="lww-practice-prompt" class="text-xs md:text-sm font-semibold text-[var(--foreground)] leading-relaxed"></p>
+              <div id="lww-practice-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+              <div id="lww-practice-feedback" class="hidden p-3.5 rounded-xl text-xs font-semibold space-y-2"></div>
+            </div>
+
+            <!-- Interactive Grid Canvas for Handwriting / Equations / Apple Pencil -->
+            <div class="pt-2 border-t border-[var(--border)] space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">✍️ Scratchpad &amp; Notes (Work Out the Problem)</span>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="setLwwPen('#6366f1')" class="w-4 h-4 rounded-full bg-indigo-500 ring-2 ring-offset-1 ring-indigo-500/40" title="Indigo Ink"></button>
+                  <button onclick="setLwwPen('#10b981')" class="w-4 h-4 rounded-full bg-emerald-500" title="Emerald Ink"></button>
+                  <button onclick="setLwwPen('#f59e0b')" class="w-4 h-4 rounded-full bg-amber-500" title="Amber Ink"></button>
+                  <button onclick="setLwwPen('#f43f5e')" class="w-4 h-4 rounded-full bg-rose-500" title="Rose Ink"></button>
+                  <button onclick="clearLwwCanvas()" class="ml-1 px-2 py-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-semibold">
+                    Clear Ink
+                  </button>
+                </div>
+              </div>
+              <canvas id="lww-write-canvas" width="520" height="160" class="w-full h-36 rounded-2xl bg-[var(--background)] grid-paper border border-[var(--border)] cursor-crosshair"></canvas>
+
+              <!-- Persistent Strategy Cheat-Sheet Notes (Auto-Saved to localStorage) -->
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <label for="lww-notes-area" class="font-bold text-[var(--foreground)]">📝 Addison's Personal Takeaway Note:</label>
+                  <span id="notes-save-indicator" class="text-emerald-500 font-semibold">✓ Saved</span>
+                </div>
+                <textarea id="lww-notes-area" rows="2" oninput="saveAddisonNotes(this.value)"
+                          placeholder="Write your 1-sentence shortcut rule here..."
+                          class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-indigo-500"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 2: TESLA VOICE CO-PILOT (+ REVERSE-TUTOR FEYNMAN & TEST TAPE) -->
+    <!-- ================================================================= -->
+    <section id="tab-tesla" class="hidden space-y-5 animate-fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- LEFT COLUMN: 5-STAGE TESLA VOICE COACH (7 cols) -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 md:p-7 shadow-sm space-y-5 relative overflow-hidden">
+          <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-500 via-indigo-500 to-violet-500"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-500 flex items-center justify-center text-lg font-bold">
+                🚗
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-base md:text-lg font-extrabold text-[var(--foreground)]">Tesla Eyes-Free Strategy Coach</h2>
+                  <span id="tesla-gear-pill" class="px-2 py-0.5 rounded-md bg-emerald-500 text-white text-xs font-mono font-bold">GEAR: D</span>
+                </div>
+                <p id="tesla-route-sub" class="text-xs text-[var(--muted-foreground)]">
+                  Bluetooth Active • Route: Driving to Dance Studio (20 min)
+                </p>
+              </div>
+            </div>
+
+            <div id="voice-waveform" class="flex items-center gap-1 px-3.5 py-2 rounded-2xl bg-[var(--background)] border border-[var(--border)]">
+              <div class="voice-bar"></div>
+              <div class="voice-bar"></div>
+              <div class="voice-bar"></div>
+              <div class="voice-bar"></div>
+              <div class="voice-bar"></div>
+              <span id="voice-state-label" class="ml-2 text-xs font-semibold text-[var(--muted-foreground)]">Coach Ready</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold uppercase tracking-wider text-[var(--muted-foreground)]">5-Mode Tesla Audio Coaching (Includes Feynman &amp; Test-Day Tape)</span>
+              <button onclick="nextDriveLesson()" class="text-indigo-500 font-bold underline">Switch Strategy Topic →</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+              <button id="stage-btn-1" onclick="setCoachStage(1)" class="stage-pill active py-2 px-2 rounded-xl border border-[var(--border)] text-xs font-bold text-center transition">
+                🎓 1. Teach
+              </button>
+              <button id="stage-btn-2" onclick="setCoachStage(2)" class="stage-pill py-2 px-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-bold text-center transition">
+                🧭 2. Example
+              </button>
+              <button id="stage-btn-3" onclick="setCoachStage(3)" class="stage-pill py-2 px-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-bold text-center transition">
+                ⚡ 3. Voice Quiz
+              </button>
+              <button id="stage-btn-4" onclick="setCoachStage(4)" class="stage-pill py-2 px-2 rounded-xl border border-amber-500/40 bg-[var(--background)] text-amber-500 text-xs font-extrabold text-center transition">
+                🧠 4. Feynman Tutor
+              </button>
+              <button id="stage-btn-5" onclick="setCoachStage(5)" class="stage-pill py-2 px-2 rounded-xl border border-emerald-500/40 bg-[var(--background)] text-emerald-500 text-xs font-extrabold text-center transition">
+                🃏 5. Test-Day Tape
+              </button>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="voice-q-tag" class="px-2.5 py-0.5 rounded-md bg-indigo-500/10 text-indigo-500 font-bold">
+                Strategy #1 • The 'Blind-to-Bullets' Synthesis Hack
+              </span>
+              <span id="voice-time-saved" class="px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 font-bold">
+                ⏱ Saves ~3.5 mins per Module
+              </span>
+            </div>
+            <div id="voice-stage-heading" class="text-xs font-bold uppercase tracking-wider text-indigo-500">
+              STAGE 1: THE 1600 STRATEGY SECRET (LISTEN EYES-FREE)
+            </div>
+            <div id="voice-transcript-box" class="text-sm md:text-base font-semibold text-[var(--foreground)] leading-relaxed"></div>
+            <div id="voice-coach-reply" class="hidden p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs md:text-sm font-semibold text-emerald-500"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button onclick="speakCurrentStage()" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs md:text-sm font-extrabold shadow-md flex items-center justify-center gap-2">
+              <span>🔊</span> Speak Out Loud
+            </button>
+            <button onclick="advanceToNextStageAndSpeak()" class="py-3.5 px-4 rounded-2xl bg-[var(--background)] border border-[var(--border)] text-xs md:text-sm font-bold flex items-center justify-center gap-2">
+              <span>⏭️</span> Next Stage (Auto-Speak)
+            </button>
+            <button onclick="startVoiceAnswerRecognition()" class="py-3.5 px-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 text-xs md:text-sm font-extrabold flex items-center justify-center gap-2">
+              <span>🎙️</span> Answer / Teach by Voice
+            </button>
+          </div>
+
+          <div id="voice-choices-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <!-- RIGHT COLUMN: GOOGLE CALENDAR + TESLA SMS DISPATCHER (5 cols) -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-500">Calendar + Tesla Automation</span>
+                <h3 class="text-base font-bold text-[var(--foreground)]">Addison's Commute &amp; Desk Routine</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-500 text-xs font-bold">Auto-Text ON</span>
+            </div>
+
+            <div class="space-y-1.5">
+              <span class="text-xs text-[var(--muted-foreground)]">Preview Scheduled Routine Trigger:</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="selectCommuteScenario('school', this)" class="scenario-btn px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold text-left">
+                  🌅 7:15 AM • Drive to School
+                </button>
+                <button onclick="selectCommuteScenario('dance', this)" class="scenario-btn active px-3 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold text-left">
+                  🩰 4:15 PM • Drive to Dance
+                </button>
+                <button onclick="selectCommuteScenario('parked', this)" class="scenario-btn px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold text-left">
+                  ⚡ 4:35 PM • Parked at Dance
+                </button>
+                <button onclick="selectCommuteScenario('calendar', this)" class="scenario-btn px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold text-left">
+                  ✍️ 7:45 PM • Not Driving (Look/Watch/Write)
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-2.5">
+              <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                <span class="font-semibold">📱 Text Sent to Addison's iPhone</span>
+                <span id="sms-trigger-badge" class="font-mono text-emerald-500">4:15 PM Dance Drive</span>
+              </div>
+              <div id="sms-bubble-text" class="p-3.5 rounded-2xl rounded-tl-sm bg-indigo-600 text-white text-xs leading-relaxed shadow-sm">
+                🩰 Hey Addison! Heading to Dance? Today's 3-min Audio Strategy Lesson is "The Blind-to-Bullets Rhetorical Synthesis Hack" (saves 3.5 mins on R&amp;W!), followed by a mental lock-in drill: https://addison1600.web.app/?mode=driving
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-xs text-[var(--muted-foreground)]">Not driving right now?</span>
+                <button onclick="setAvailabilityMode('look-watch-write')" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-500 text-xs font-bold">
+                  ✍️ Switch to Look, Watch &amp; Write →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 3: BLUEBOOK-TWIN HARD MODULE 2 SIMULATOR (+ CLUTCH TIME MODE) -->
+    <!-- ================================================================= -->
+    <section id="tab-simulator" class="hidden space-y-4 animate-fade-in">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="sim-section-badge" class="px-3 py-1 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold">
+            Section 2, Module 2: Math (Hard Upper Routing)
+          </span>
+          <span id="sim-domain-badge" class="px-3 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)]">
+            Advanced Math • Nonlinear Systems
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-clutch-mode" onclick="toggleClutchPressureMode()" class="px-3.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-500 text-xs font-extrabold flex items-center gap-1.5 transition">
+            <span>🏟️</span> Clutch Mode (Last 6:00 + Test Room Audio): OFF
+          </button>
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-mono font-bold">
+            <span id="sim-clock-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="q-timer">00:00</span>
+            <button onclick="resetQuestionTimer()" class="text-xs font-sans font-normal text-[var(--muted-foreground)] underline ml-1">Reset</button>
+          </div>
+          <button id="btn-strike-mode" onclick="toggleEliminatorMode()" class="px-3 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold">
+            <s>ABC</s> Eliminator: ON
+          </button>
+          <button onclick="cloneCurrentQuestion()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold shadow-sm">
+            ⚡ Clone This Trap
+          </button>
+        </div>
+      </div>
+
+      <!-- 🏟️ UPGRADE #7: CLUTCH TIME PRESSURE BANNER -->
+      <div id="clutch-pressure-banner" class="hidden p-4 rounded-2xl bg-rose-500/10 border-2 border-rose-500/40 text-xs flex flex-wrap items-center justify-between gap-2 animate-fade-in">
+        <div>
+          <strong class="text-rose-500 uppercase tracking-wider">🏟️ Test-Day Clutch Simulator Active (06:00 Countdown + Room Acoustics):</strong>
+          <span class="text-[var(--foreground)] font-medium ml-1">You are on Questions 18–22 of Hard Module 2. Use the <strong>14-Minute Time-Bank Triage Rule</strong>: eliminate 2 trap decoys in 10 seconds and never get bogged down in long algebra!</span>
+        </div>
+        <span id="clutch-countdown-label" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-mono font-extrabold">06:00 LEFT</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 shadow-sm space-y-4">
+          <div id="question-pills" class="flex flex-wrap gap-1.5"></div>
+          <div id="q-passage-box" class="p-5 rounded-2xl bg-[var(--background)] border border-[var(--border)] text-sm md:text-base leading-relaxed"></div>
+          <div id="q-stem-box" class="text-base md:text-lg font-bold text-[var(--foreground)]"></div>
+          <div class="pt-3 border-t border-[var(--border)] flex flex-wrap gap-1.5">
+            <button onclick="revealHint(1)" class="px-3 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold">1. Socratic Nudge</button>
+            <button onclick="revealHint(2)" class="px-3 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold">2. Spot the Trap</button>
+            <button onclick="revealHint(3)" class="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-500 text-xs font-bold">3. 15-Sec 1600 Shortcut ⚡</button>
+          </div>
+          <div id="hint-display" class="hidden p-4 rounded-2xl bg-indigo-500/5 border border-indigo-500/25 text-xs md:text-sm"></div>
+        </div>
+
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 shadow-sm space-y-4">
+          <div id="choices-container" class="space-y-3"></div>
+          <div class="pt-2 flex items-center justify-between gap-2">
+            <button onclick="prevQuestion()" class="px-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold">← Prev</button>
+            <button onclick="checkSelectedAnswer()" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold">✓ Verify &amp; Run Trap-DNA Autopsy</button>
+            <button onclick="nextQuestion()" class="px-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold">Next →</button>
+          </div>
+          <div id="feedback-box" class="hidden rounded-2xl p-4 space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 4: DESMOS 10-SECOND REGRESSION ARENA & TANGENCY STUDIO        -->
+    <!-- ================================================================= -->
+    <section id="tab-desmos" class="hidden space-y-5 animate-fade-in">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 md:p-8 shadow-sm space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
+          <div>
+            <h2 class="text-xl md:text-2xl font-bold text-[var(--foreground)]">Desmos 10-Second Regression Arena &amp; Tangency Lab</h2>
+            <p class="text-xs md:text-sm text-[var(--muted-foreground)]">
+              Over 60% of Hard Module 2 Math questions can be solved in <strong>8–12 seconds</strong> using Desmos sliders or <code class="font-mono font-bold text-indigo-500">y₁ ~ m x₁ + b</code> regression with zero algebra errors.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="p-5 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="text-lg font-extrabold font-mono text-[var(--foreground)]">k = <span id="k-value-label" class="text-indigo-500">-2.0</span></div>
+                <button onclick="setSliderK(-5)" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">🎯 Snap to Tangent (k = -5)</button>
+              </div>
+              <input id="slider-k" type="range" min="-10" max="2" step="0.25" value="-2" oninput="updateDesmosGraph(this.value)" class="w-full cursor-pointer" />
+              <div id="desmos-status" class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs leading-relaxed"></div>
+            </div>
+
+            <!-- 📈 UPGRADE #6: 90s ALGEBRA VS 10s DESMOS REGRESSION RACE -->
+            <div class="p-5 rounded-2xl bg-indigo-500/5 border border-indigo-500/30 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-500">⚡ 10-Second Desmos Regression Race</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 text-xs font-bold">Saves 80s</span>
+              </div>
+              <p id="desmos-race-prompt" class="text-xs font-semibold text-[var(--foreground)]">
+                <strong>Problem:</strong> A quadratic function passes through <code class="font-mono">(1, 6)</code>, <code class="font-mono">(3, 26)</code>, and <code class="font-mono">(-1, 10)</code>. What is <code class="font-mono">f(5)</code>? Instead of solving a 3×3 system by hand (95s), click the 1-line Desmos command:
+              </p>
+              <div class="grid grid-cols-1 gap-2">
+                <button onclick="runDesmosRegressionShortcut(true)" class="p-3 rounded-xl bg-[var(--card)] hover:bg-emerald-500/15 border border-indigo-500/40 text-left font-mono text-xs font-bold text-indigo-500">
+                  ✅ Type Table (1,6), (3,26), (-1,10) then: y₁ ~ a x₁² + b x₁ + c
+                </button>
+                <button onclick="runDesmosRegressionShortcut(false)" class="p-3 rounded-xl bg-[var(--card)] hover:bg-rose-500/15 border border-[var(--border)] text-left font-mono text-xs text-[var(--muted-foreground)]">
+                  ❌ Write 3 simultaneous equations on scratch paper &amp; eliminate c
+                </button>
+              </div>
+              <div id="desmos-race-feedback" class="hidden p-3 rounded-xl text-xs font-bold"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-[var(--background)] border border-[var(--border)] rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between text-xs font-mono font-bold">
+              <span>y = x² − 6x + 11 &nbsp;|&nbsp; y = 2x + k</span>
+              <span id="intersection-readout">2 Intersections</span>
+            </div>
+            <canvas id="desmos-canvas" width="640" height="320" class="w-full rounded-2xl bg-[var(--card)] border border-[var(--border)]"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 5: 🚀 THE 10X GENIUS LAB (SNAP-TO-CLONE • ASSASSIN • DIGEST)  -->
+    <!-- ================================================================= -->
+    <section id="tab-genius" class="hidden space-y-6 animate-fade-in">
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- STATION A: 📸 SNAP-TO-CLONE CAMERA TRAP EXTRACTOR (6 cols) -->
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 shadow-sm space-y-4 relative overflow-hidden">
+          <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-500 via-indigo-500 to-emerald-500"></div>
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-500">📸 10x Upgrade #2 • Camera Trap Extractor</span>
+              <h3 class="text-lg font-extrabold text-[var(--foreground)]">Snap-to-Clone: Missed Question → 5 Instant Clones</h3>
+            </div>
+            <label class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer">
+              📷 Upload Screenshot
+              <input type="file" accept="image/*" class="hidden" onchange="handleSnapUpload(event)" />
+            </label>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Snap any missed Bluebook or PSAT question on Addison's iPhone (or click a sample screenshot below). The engine extracts the exact Trap DNA and generates <strong>1 Strategy Rule + 3 Written Twin Clones + 2 Tesla Audio Clones</strong>.
+          </p>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="runSnapToClonePreset(0)" class="p-2.5 rounded-xl bg-[var(--background)] hover:bg-indigo-500/10 border border-[var(--border)] text-xs font-bold text-center">
+              📸 Sample #1: Circle Radius Trap
+            </button>
+            <button onclick="runSnapToClonePreset(1)" class="p-2.5 rounded-xl bg-[var(--background)] hover:bg-indigo-500/10 border border-[var(--border)] text-xs font-bold text-center">
+              📸 Sample #2: Poetry Claim Trap
+            </button>
+            <button onclick="runSnapToClonePreset(2)" class="p-2.5 rounded-xl bg-[var(--background)] hover:bg-indigo-500/10 border border-[var(--border)] text-xs font-bold text-center">
+              📸 Sample #3: System Constant k
+            </button>
+          </div>
+
+          <div id="snap-clone-output" class="p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-3 text-xs">
+            <!-- Populated by runSnapToClonePreset(0) -->
+          </div>
+        </div>
+
+        <!-- STATION B: 🎯 "SPOT THE COLLEGE BOARD ASSASSIN" REVERSE QUIZ GAME (6 cols) -->
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 shadow-sm space-y-4 relative overflow-hidden">
+          <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-rose-500 via-violet-500 to-emerald-500"></div>
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-rose-500">🎯 10x Upgrade #4 • Reverse Trap-Tagging Game</span>
+              <h3 class="text-lg font-extrabold text-[var(--foreground)]">Spot the College Board Assassin</h3>
+            </div>
+            <span id="assassin-score-badge" class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-xs font-extrabold">
+              Traps Exposed: 0 / 3
+            </span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            1600 scorers don't just find the right answer—they can name how the other 3 choices were rigged! Below, the <strong>correct answer is already green</strong>. Tap each wrong choice to expose its hidden College Board Trap:
+          </p>
+
+          <div class="p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-3">
+            <div class="text-xs font-bold text-[var(--foreground)]">
+              Problem: If <code class="font-mono">3x − 9 = 15</code>, what is the value of <code class="font-mono">6x + 4</code>?
+            </div>
+            <div class="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500 text-emerald-500 text-xs font-extrabold">
+              ✅ Correct Answer (Already Revealed): Choice D = 52 (Since 3x = 24 → 6x = 48 → 6x + 4 = 52)
+            </div>
+            <div class="text-xs font-bold uppercase tracking-wider text-rose-500 pt-1">
+              👇 Tap All 3 Decoy Choices Below to Expose How College Board Rigged Them:
+            </div>
+            <div id="assassin-decoys-list" class="space-y-2">
+              <button onclick="exposeAssassinTrap(0, this)" class="w-full p-3 rounded-xl bg-[var(--card)] hover:bg-rose-500/10 border border-[var(--border)] text-left text-xs font-bold flex items-center justify-between">
+                <span>Decoy Choice A: <strong>8</strong></span>
+                <span class="text-rose-500 underline">Tap to Expose Trap →</span>
+              </button>
+              <button onclick="exposeAssassinTrap(1, this)" class="w-full p-3 rounded-xl bg-[var(--card)] hover:bg-rose-500/10 border border-[var(--border)] text-left text-xs font-bold flex items-center justify-between">
+                <span>Decoy Choice B: <strong>16</strong></span>
+                <span class="text-rose-500 underline">Tap to Expose Trap →</span>
+              </button>
+              <button onclick="exposeAssassinTrap(2, this)" class="w-full p-3 rounded-xl bg-[var(--card)] hover:bg-rose-500/10 border border-[var(--border)] text-left text-xs font-bold flex items-center justify-between">
+                <span>Decoy Choice C: <strong>48</strong></span>
+                <span class="text-rose-500 underline">Tap to Expose Trap →</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- STATION C: 📲 PARENT SUNDAY CONFIDENCE DIGEST + 🏆 MILESTONE REWARDS TRACKER -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Parent Sunday Digest (6 cols) -->
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-500">📲 10x Upgrade #9 • Zero-Nagging Parent Loop</span>
+              <h3 class="text-base md:text-lg font-extrabold text-[var(--foreground)]">Parent Sunday Confidence Digest</h3>
+            </div>
+            <button onclick="sendTestParentDigest()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold">
+              📲 Preview Latest Digest
+            </button>
+          </div>
+          <div id="parent-digest-preview" class="p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-2 text-xs leading-relaxed">
+            <div class="font-extrabold text-indigo-500">📊 ADDISON 1600 • WEEKLY PARENT CONFIDENCE DIGEST</div>
+            <div>• <strong>Projected Composite Score:</strong> <span id="digest-score-val" class="font-bold text-emerald-500">1570 / 1600</span> (+30 pts over baseline)</div>
+            <div>• <strong>Commute Consistency:</strong> 5 / 5 Tesla School &amp; Dance Audio Sprints Completed</div>
+            <div>• <strong>Traps Permanently Eliminated:</strong> Blind-to-Bullets Synthesis, Semicolon=Period Twins, Vieta Sum/Product</div>
+            <div>• <strong>Hesitation Radar Status:</strong> Average speed improved from 58s → 14s per question</div>
+          </div>
+        </div>
+
+        <!-- Real-Life Milestone & Gem Reward Vault (6 cols) -->
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-500">🏆 10x Upgrade #10 • Gamified Reward Vault</span>
+              <h3 class="text-base md:text-lg font-extrabold text-[var(--foreground)]">Redeem Gems &amp; Unlock 1600 Milestones</h3>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-xs font-extrabold">
+              💎 <span id="vault-gems-balance">350</span> Gems Available
+            </span>
+          </div>
+          <div id="milestone-rewards-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div id="milestone-card-1580" class="p-3.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-2 flex flex-col justify-between">
+              <div class="space-y-1">
+                <div class="font-extrabold text-indigo-500">☕ 1580 / 200 Gems</div>
+                <div class="font-bold text-[var(--foreground)]">Pre-Dance Matcha / Coffee Run</div>
+                <div id="milestone-status-1580" class="text-[var(--muted-foreground)]">🔒 Unlock at 200 Gems</div>
+              </div>
+              <button onclick="claimVaultReward('1580', 200, 'Pre-Dance Matcha / Coffee Run')" class="w-full py-1.5 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold">
+                🎁 Redeem (200 💎)
+              </button>
+            </div>
+            <div id="milestone-card-1590" class="p-3.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-2 flex flex-col justify-between">
+              <div class="space-y-1">
+                <div class="font-extrabold text-violet-500">🩰 1590 / 450 Gems</div>
+                <div class="font-bold text-[var(--foreground)]">Alo / Lululemon Dance Gear Pick</div>
+                <div id="milestone-status-1590" class="text-[var(--muted-foreground)]">🔒 Beat 1 Quiz to Reach 450 💎</div>
+              </div>
+              <button onclick="claimVaultReward('1590', 450, 'Alo / Lululemon Dance Studio Pick')" class="w-full py-1.5 px-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-extrabold">
+                🎁 Redeem (450 💎)
+              </button>
+            </div>
+            <div id="milestone-card-1600" class="p-3.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-2 flex flex-col justify-between">
+              <div class="space-y-1">
+                <div class="font-extrabold text-emerald-500">👑 1600 Club Trophy</div>
+                <div class="font-bold text-[var(--foreground)]">Grand 1600 Celebration Reward</div>
+                <div id="milestone-status-1600" class="text-[var(--muted-foreground)]">🔒 Master All 3 Modules</div>
+              </div>
+              <button onclick="claimVaultReward('1600', 700, 'Grand 1600 Club Celebration')" class="w-full py-1.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">
+                👑 Claim (700 💎)
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- MODAL: SAT MATH REFERENCE SHEET -->
+    <div id="ref-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+          <h3 class="text-base font-bold text-[var(--foreground)]">📐 1600 Power Formulas &amp; Vieta Shortcuts</h3>
+          <button onclick="toggleRefModal()" class="px-3 py-1 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold">✕ Close</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-bold text-indigo-500">Vieta's &amp; Discriminant Rules</div>
+            <div>• Sum of roots: <code class="font-mono font-bold">-b / a</code></div>
+            <div>• Product of roots: <code class="font-mono font-bold">c / a</code></div>
+            <div>• Vertex x-coord: <code class="font-mono font-bold">-b / (2a)</code></div>
+            <div>• Discriminant: <code class="font-mono font-bold">Δ = b² − 4ac</code> (0 = tangent)</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-bold text-emerald-500">Geometry &amp; Trig Shortcuts</div>
+            <div>• Circle: <code class="font-mono font-bold">(x − h)² + (y − k)² = r²</code></div>
+            <div>• Cofunction: <code class="font-mono font-bold">sin(x°) = cos(90° − x°)</code></div>
+            <div>• 30°-60°-90°: <code class="font-mono font-bold">x : x√3 : 2x</code></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // STRATEGY LESSONS WITH VISUAL "LOOK, WATCH & WRITE" ANIMATION FRAMES
+    // =========================================================================
+    const strategyLessons = [
+      {
+        tag: "Strategy #1 • R&W Expression of Ideas",
+        title: "The 'Blind-to-Bullets' Rhetorical Synthesis Hack",
+        timeSaved: "⏱ Saves ~3.5 mins / Module",
+        coreRule: "Skip the bulleted notes completely! Read ONLY the prompt goal ('emphasize a difference', 'specify a reason') and eliminate 3 choices by structural connector words in 10 seconds.",
+        visualFrames: [
+          {
+            badge: "Frame 1/4 • The Time-Trap Most Students Fall Into",
+            html: `<div class="space-y-2 text-xs md:text-sm">
+              <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-500 font-semibold">
+                ❌ What 95% of students do (Takes 95 seconds):
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] opacity-60 line-through">
+                • While researching a topic, a student has taken the following notes:<br/>
+                • In 2023, marine biologist Dr. Ara Cho studied 14 coral atolls...<br/>
+                • Slow-growing Porites corals showed 84% thermal resilience...
+              </div>
+              <p class="text-[var(--muted-foreground)]">All 4 answer choices are ALREADY factually accurate from the notes—reading the bullets first wastes 75+ seconds!</p>
+            </div>`,
+            voiceText: "Step 1: Look at how most students waste 90 seconds reading all the bulleted research notes. Don't read them! All four choices are already factually true."
+          },
+          {
+            badge: "Frame 2/4 • Highlight ONLY the Prompt Goal",
+            html: `<div class="space-y-2 text-xs md:text-sm">
+              <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+                The student wants to <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-500 font-extrabold underline">emphasize a difference</span> between the thermal recovery rates of the two coral genera.
+              </div>
+              <p class="text-[var(--foreground)] font-semibold">
+                🎯 Target Action = <span class="text-emerald-500">CONTRAST / DIFFERENCE</span> (Requires a contrast pivot word: <em>whereas, unlike, however, while</em>).
+              </p>
+            </div>`,
+            voiceText: "Step 2: Highlight only the three words right after 'The student wants to'. Here, the goal is 'emphasize a difference', which requires a contrast word."
+          },
+          {
+            badge: "Frame 3/4 • Cross Out 3 Choices by Connector Word Alone",
+            html: `<div class="space-y-1.5 text-xs">
+              <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] opacity-45 line-through">A) Both Porites and Acropora corals were studied in 2023... (Similarity, not difference!)</div>
+              <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] opacity-45 line-through">B) Dr. Ara Cho measured bleaching across 14 Pacific atolls... (No comparison!)</div>
+              <div class="p-2 rounded-lg bg-emerald-500/15 border border-emerald-500 font-bold text-emerald-500">C) Whereas Porites colonies recovered within 6 months, Acropora colonies required 3 years. ✓</div>
+              <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] opacity-45 line-through">D) Consequently, coral reef monitoring has expanded since 2023... (Cause/effect, not difference!)</div>
+            </div>`,
+            voiceText: "Step 3: Scan just the connector words: Choice A says 'Both', B has no comparison, D says 'Consequently'. Only Choice C has 'Whereas'!"
+          },
+          {
+            badge: "Frame 4/4 • 10-Second Lock-In Rule",
+            html: `<div class="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/30 space-y-2 text-xs md:text-sm">
+              <div class="font-extrabold text-indigo-500">🏆 Total Time: 10 Seconds (85 Seconds Banked!)</div>
+              <p class="text-[var(--foreground)]">You only check the bullet notes if <strong>two</strong> choices both have contrast words and you need to verify which species is which.</p>
+            </div>`,
+            voiceText: "Step 4: You solved it in 10 seconds flat and banked 85 extra seconds for the hard reading passages!"
+          }
+        ],
+        stage1Teach: "Hey Addison! Let's learn the Blind-to-Bullets Hack. On the last 3 questions of Reading and Writing, skip the bulleted notes completely! Read only the final sentence of the prompt. If it asks to 'emphasize a difference', pick the choice with a contrast word like 'whereas', 'unlike', or 'however' in 10 seconds!",
+        stage2Model: "Suppose the prompt asks to 'specify the reason why the reef recovered.' You scan the choices without reading the bullets: Choice A uses 'meanwhile', B uses 'although', C uses 'because', D lists a date. Only 'because' specifies a reason!",
+        stage3Drill: "If a Rhetorical Synthesis prompt asks to 'acknowledge an obstacle while highlighting the mission's success', which transition structure must win?",
+        choices: [
+          { letter: "A", label: "'Therefore...'", correct: false, spokenFeedback: "'Therefore' shows cause and effect. Look for a concession structure like 'Although' in Option B!" },
+          { letter: "B", label: "'Although...'", correct: true, spokenFeedback: "1600 bullseye, Addison! 'Although' acknowledges the obstacle while the main clause highlights the success!" },
+          { letter: "C", label: "'Similarly...'", correct: false, spokenFeedback: "'Similarly' shows comparison, not an obstacle. Option B ('Although...') wins!" },
+          { letter: "D", label: "'For instance...'", correct: false, spokenFeedback: "'For instance' gives an example. Option B ('Although...') wins!" }
+        ]
+      },
+      {
+        tag: "Strategy #2 • Standard English Conventions",
+        title: "The 'Semicolon = Period' Twin-Elimination Rule",
+        timeSaved: "⏱ Instant 2-Choice Elimination",
+        coreRule: "A period and a semicolon are 100% grammatically identical on the SAT. If two choices are identical except one uses a period and one uses a semicolon, eliminate BOTH before reading the passage!",
+        visualFrames: [
+          {
+            badge: "Frame 1/4 • The Equivalence Law",
+            html: `<div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] text-center space-y-2">
+              <div class="text-base font-extrabold text-indigo-500 font-mono">[ Clause 1 ] . [ Clause 2 ] &nbsp;===&nbsp; [ Clause 1 ] ; [ Clause 2 ]</div>
+              <p class="text-xs text-[var(--muted-foreground)]">On the Digital SAT, a period and a semicolon have zero grammatical difference.</p>
+            </div>`,
+            voiceText: "Step 1: Remember the Equivalence Law: on the SAT, a period and a semicolon do the exact same grammatical job."
+          },
+          {
+            badge: "Frame 2/4 • Spot the Twins in Choices A–D First",
+            html: `<div class="space-y-1.5 text-xs font-mono">
+              <div class="p-2 rounded bg-rose-500/10 border border-rose-500/30 text-rose-500">A) ecosystems; however, researchers</div>
+              <div class="p-2 rounded bg-rose-500/10 border border-rose-500/30 text-rose-500">B) ecosystems. However, researchers</div>
+              <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)]">C) ecosystems, however, researchers</div>
+              <div class="p-2 rounded bg-[var(--card)] border border-[var(--border)]">D) ecosystems, researchers</div>
+            </div>`,
+            voiceText: "Step 2: Look at the choices before reading the text: A has semicolon however, and B has period However. They are twins!"
+          },
+          {
+            badge: "Frame 3/4 • Cross Out Both Twins + The Comma Splice",
+            html: `<div class="space-y-1.5 text-xs">
+              <div class="p-2 rounded bg-[var(--card)] opacity-40 line-through">A) ecosystems; however, researchers (Twin with B — Eliminated!)</div>
+              <div class="p-2 rounded bg-[var(--card)] opacity-40 line-through">B) ecosystems. However, researchers (Twin with A — Eliminated!)</div>
+              <div class="p-2 rounded bg-[var(--card)] opacity-40 line-through">C) ecosystems, however, researchers (Comma splice if two full sentences!)</div>
+              <div class="p-2 rounded bg-emerald-500/15 border border-emerald-500 font-bold text-emerald-500">D) ecosystems, researchers ✓ (Survives because first part started with 'Although'!)</div>
+            </div>`,
+            voiceText: "Step 3: Cross out both twins A and B immediately! Then check if the first clause starts with 'Although'—making D the instant winner."
+          },
+          {
+            badge: "Frame 4/4 • Write This Rule in Your Pad",
+            html: `<div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs md:text-sm font-bold text-emerald-500">
+              ✅ Whenever you see identical wording with <code class="font-mono">;</code> vs <code class="font-mono">.</code>, cross both out in 2 seconds!
+            </div>`,
+            voiceText: "Step 4: Write this formula down on your pad: semicolon equals period equals cross both out!"
+          }
+        ],
+        stage1Teach: "Strategy Lesson 2: On the SAT, a period and a semicolon do the exact same job. So if Choice A and Choice B have the exact same words—except one uses a semicolon and one uses a period—neither can be right! Cross both out in 2 seconds.",
+        stage2Model: "Suppose Choice A is 'rose; however, they' and Choice B is 'rose. However, they'. Cross both out immediately! You're down to C or D before reading a single word of the passage.",
+        stage3Drill: "You glance at a punctuation question and see Choice A has 'species; consequently, they' and Choice B has 'species. Consequently, they'. What is your immediate move?",
+        choices: [
+          { letter: "A", label: "Pick A", correct: false, spokenFeedback: "Wait! A and B are grammatical twins, so neither can be uniquely right. Eliminate both!" },
+          { letter: "B", label: "Pick B", correct: false, spokenFeedback: "A period and a semicolon are identical on the SAT, so A and B cancel each other out!" },
+          { letter: "C", label: "Eliminate Both", correct: true, spokenFeedback: "Genius move! Semicolon equals period, so A and B eliminate each other in 2 seconds!" },
+          { letter: "D", label: "Guess C blindly", correct: false, spokenFeedback: "Eliminate both A and B first, then check C versus D!" }
+        ]
+      },
+      {
+        tag: "Strategy #3 • Math Module 2 Speed",
+        title: "Vieta's Sum & Product Mental Bypass",
+        timeSaved: "⏱ Solves 90s Quadratics in 8s",
+        coreRule: "Never use the quadratic formula when a question asks for the sum or product of solutions! For ax² + bx + c = 0, Sum = −b/a and Product = c/a.",
+        visualFrames: [
+          {
+            badge: "Frame 1/4 • Spot the Trigger Phrase",
+            html: `<div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2 text-xs md:text-sm">
+              <div>Equation: <code class="font-mono font-bold text-indigo-500">3x² − 18x + k = 0</code></div>
+              <div>Trigger words: <em>"the sum of the solutions"</em> or <em>"the product of the solutions"</em></div>
+            </div>`,
+            voiceText: "Step 1: Whenever a problem mentions the sum or product of solutions to a quadratic, never factor or use the quadratic formula!"
+          },
+          {
+            badge: "Frame 2/4 • Write the Two 1600 Vieta Fractions",
+            html: `<div class="grid grid-cols-2 gap-3 text-center text-xs md:text-sm">
+              <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30">
+                <div class="font-bold text-indigo-500">Sum of Roots (r + s)</div>
+                <div class="text-lg font-extrabold font-mono mt-1">−b / a = 18 / 3 = 6</div>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                <div class="font-bold text-emerald-500">Product of Roots (r · s)</div>
+                <div class="text-lg font-extrabold font-mono mt-1">c / a = k / 3</div>
+              </div>
+            </div>`,
+            voiceText: "Step 2: Write the two Vieta fractions: Sum equals negative b over a, which is 18 over 3 equals 6. Product equals c over a, which is k over 3."
+          },
+          {
+            badge: "Frame 3/4 • Set Up the 1-Line Equation",
+            html: `<div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] text-center font-mono text-sm font-bold">
+              Product = 2 × Sum &nbsp;⟹&nbsp; k / 3 = 2 × (6) = 12 &nbsp;⟹&nbsp; <span class="text-emerald-500">k = 36</span>
+            </div>`,
+            voiceText: "Step 3: Since the product is twice the sum, k over 3 equals 12, so k equals 36!"
+          },
+          {
+            badge: "Frame 4/4 • Watch Out for the Partial-Step Trap",
+            html: `<div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs md:text-sm">
+              <strong>⚠️ College Board Trap Alert:</strong> Choice B will always be <code class="font-mono">12</code> (forgetting to multiply by <code class="font-mono">a = 3</code>). Always check if <code class="font-mono">a ≠ 1</code>!
+            </div>`,
+            voiceText: "Step 4: Always check the leading coefficient a so you don't stop at 12!"
+          }
+        ],
+        stage1Teach: "Strategy Lesson 3: Vieta's Sum and Product shortcut. For any quadratic ax squared plus bx plus c equals 0, the sum of solutions is negative b over a, and the product of solutions is c over a. Never waste time with the quadratic formula!",
+        stage2Model: "In 3x squared minus 18x plus k equals 0, the sum is 18 divided by 3 equals 6. If the product is twice the sum, then k divided by 3 equals 12, so k equals 36 in 8 seconds!",
+        stage3Drill: "Using Vieta's shortcut negative b over a, what is the sum of the solutions to 2x squared minus 14x plus 9 equals 0?",
+        choices: [
+          { letter: "A", label: "−7", correct: false, spokenFeedback: "Watch the sign! Negative of negative 14 divided by 2 is positive 7." },
+          { letter: "B", label: "7", correct: true, spokenFeedback: "1600 speed! 14 divided by 2 is 7—solved in 4 seconds!" },
+          { letter: "C", label: "4.5", correct: false, spokenFeedback: "4.5 is c over a (the product). The sum is 14 over 2, which is 7!" },
+          { letter: "D", label: "14", correct: false, spokenFeedback: "Don't forget to divide by a equals 2! 14 divided by 2 is 7." }
+        ]
+      }
+    ];
+
+    let currentLessonIdx = 0;
+    let currentWatchStep = 0;
+    let currentDriveIdx = 0;
+    let currentCoachStage = 1;
+    let lwwPenColor = '#6366f1';
+
+    // =========================================================================
+    // GLOBAL AVAILABILITY MODE SWITCHER (DRIVING vs LOOK, WATCH & WRITE)
+    // =========================================================================
+    function setAvailabilityMode(mode) {
+      const btnTeslaScreen = document.getElementById('global-btn-tesla-screen');
+      const btnDrive = document.getElementById('global-btn-drive');
+      const btnDesk = document.getElementById('global-btn-desk');
+      const heroBadge = document.getElementById('hero-mode-badge');
+      const baseClass = "mode-switch-btn px-3 py-2 rounded-lg text-xs font-extrabold flex items-center gap-1.5 text-[var(--muted-foreground)]";
+
+      if (btnTeslaScreen) btnTeslaScreen.className = baseClass;
+      if (btnDrive) btnDrive.className = baseClass;
+      if (btnDesk) btnDesk.className = baseClass;
+
+      if (mode === 'driving') {
+        if (btnDrive) btnDrive.className = "mode-switch-btn active-drive px-3 py-2 rounded-lg text-xs font-extrabold flex items-center gap-1.5";
+        heroBadge.textContent = "🚗 Driving Mode: Tesla Bluetooth Audio Active";
+        heroBadge.className = "px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-500 text-xs font-semibold";
+        switchTab('tesla', document.getElementById('nav-tab-tesla'));
+        showToast("🚗 Switched to Eyes-Free Tesla Driving Audio Mode");
+      } else if (mode === 'tesla-screen') {
+        if (btnTeslaScreen) btnTeslaScreen.className = "mode-switch-btn active-desk px-3 py-2 rounded-lg text-xs font-extrabold flex items-center gap-1.5";
+        heroBadge.textContent = "🖥️ Tesla 15.4\" Center Touchscreen Mode Active";
+        heroBadge.className = "px-2.5 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-500 text-xs font-semibold";
+        switchTab('lww', document.getElementById('nav-tab-lww'));
+        showToast("🖥️ Tesla Center Touchscreen Widescreen Studio Active!");
+      } else {
+        if (btnDesk) btnDesk.className = "mode-switch-btn active-desk px-3 py-2 rounded-lg text-xs font-extrabold flex items-center gap-1.5";
+        heroBadge.textContent = "📱 Phone/iPad: Look, Watch & Write Active";
+        heroBadge.className = "px-2.5 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-500 text-xs font-semibold";
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        switchTab('lww', document.getElementById('nav-tab-lww'));
+        showToast("📱 Switched to Phone/iPad Look, Watch & Write Studio");
+      }
+      try { localStorage.setItem('addison_availability_mode', mode); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3-QUESTION PROGRESSIVE MASTERY QUIZ BANK + COURSE CURRICULUM ENGINE
+    // =========================================================================
+    const lessonQuizBank = [
+      // Lesson 0: Blind-to-Bullets Rhetorical Synthesis
+      [
+        {
+          levelTag: "⚡ Question 1 of 3 • 700-Level Speed Check",
+          prompt: "A student wants to 'acknowledge an obstacle while highlighting the mission's ultimate success' without reading the bullet notes. Which transition word MUST begin the winning answer?",
+          choices: [
+            { letter: "A", label: "'Therefore, the team...'", correct: false, spokenFeedback: "Trap! 'Therefore' shows cause-and-effect, not an obstacle. Try the Twin Clone below!" },
+            { letter: "B", label: "'Although the probe lost power, it...'", correct: true, spokenFeedback: "1600 Bullseye! 'Although' acknowledges the obstacle while the main clause highlights success!" },
+            { letter: "C", label: "'Similarly, both missions...'", correct: false, spokenFeedback: "Trap! 'Similarly' compares two equals instead of acknowledging an obstacle." },
+            { letter: "D", label: "'For instance, in 2024...'", correct: false, spokenFeedback: "Trap! 'For instance' introduces an example, not a concession." }
+          ],
+          clone: {
+            levelTag: "🔄 TWIN CLONE • Question 1 of 3 (Beat This to Advance!)",
+            prompt: "[TWIN CLONE] The student wants to 'concede a limitation of the sensor while emphasizing its high accuracy.' Without reading the notes, which choice wins?",
+            choices: [
+              { letter: "A", label: "'While the sensor cannot operate below −40°C, it achieves 99.8% accuracy.'", correct: true, spokenFeedback: "1600 Mastery! 'While' concedes the limitation and the main clause highlights accuracy!" },
+              { letter: "B", label: "'Because the sensor achieves 99.8% accuracy, researchers use it.'", correct: false, spokenFeedback: "That's cause-and-effect, not a concession!" },
+              { letter: "C", label: "'In addition to operating above −40°C, the sensor is new.'", correct: false, spokenFeedback: "Doesn't contrast the limitation with accuracy!" },
+              { letter: "D", label: "'Consequently, the sensor was deployed in 2025.'", correct: false, spokenFeedback: "Shows result, not limitation + accuracy!" }
+            ]
+          }
+        },
+        {
+          levelTag: "🎯 Question 2 of 3 • 750-Level College Board Trap",
+          prompt: "The student wants to 'emphasize a difference between the two architects' materials.' Both Choice B and Choice C use the word 'Unlike'. What is your 10-second 1600 move?",
+          choices: [
+            { letter: "A", label: "Read all 6 bullet points from top to bottom", correct: false, spokenFeedback: "Time Trap! Never read all 6 bullets—only verify the two nouns in B vs. C!" },
+            { letter: "B", label: "Eliminate A & D immediately, then check ONLY whether B or C actually contrasts materials", correct: true, spokenFeedback: "1600 Genius! Often one 'Unlike' choice contrasts their birthplaces instead of their materials!" },
+            { letter: "C", label: "Pick the longer sentence automatically", correct: false, spokenFeedback: "Length is a classic College Board decoy!" },
+            { letter: "D", label: "Pick Choice A because it mentions both names", correct: false, spokenFeedback: "Mentioning both names without a contrast word fails 'emphasize a difference'!" }
+          ],
+          clone: {
+            levelTag: "🔄 TWIN CLONE • Question 2 of 3 (Beat This to Advance!)",
+            prompt: "[TWIN CLONE] The prompt asks to 'contrast the diets of the two bird species.' Choice A uses 'Whereas' to contrast their wing sizes; Choice C uses 'Whereas' to contrast their seed vs. insect diets. Which wins?",
+            choices: [
+              { letter: "A", label: "Choice A (contrasts wing sizes)", correct: false, spokenFeedback: "False-Target Trap! It uses 'Whereas' but contrasts wing size, not diet!" },
+              { letter: "B", label: "Choice C (contrasts seed vs. insect diets)", correct: true, spokenFeedback: "1600 Bullseye! Matches both the contrast structure AND the exact noun ('diets')!" },
+              { letter: "C", label: "Both A and C are correct", correct: false, spokenFeedback: "Only C matches the prompt's specific target ('diets')!" },
+              { letter: "D", label: "Neither choice", correct: false, spokenFeedback: "Choice C satisfies both contrast + diet!" }
+            ]
+          }
+        },
+        {
+          levelTag: "🏆 Question 3 of 3 • 800-Level Module 2 Boss",
+          prompt: "The student wants to 'introduce the 2025 study's central finding to an audience unfamiliar with Dr. Kim's work.' Which choice MUST be eliminated immediately?",
+          choices: [
+            { letter: "A", label: "Any choice that refers to 'Dr. Kim's well-known 2025 study' without explaining who she is or what she found", correct: true, spokenFeedback: "1600 Masterclass Complete! An unfamiliar audience needs context + the finding, never 'her well-known study'!" },
+            { letter: "B", label: "Any choice that states the 2025 finding clearly", correct: false, spokenFeedback: "Wait—stating the finding clearly is required!" },
+            { letter: "C", label: "Any choice that defines Dr. Kim's field of research", correct: false, spokenFeedback: "Defining her field helps an unfamiliar audience!" },
+            { letter: "D", label: "All choices that mention 2025", correct: false, spokenFeedback: "Mentioning 2025 is fine as long as it explains the finding to a new audience!" }
+          ]
+        }
+      ],
+      // Lesson 1: Semicolon = Period Twin Elimination
+      [
+        {
+          levelTag: "⚡ Question 1 of 3 • 700-Level Speed Check",
+          prompt: "Before reading a grammar passage, you see Choice A is 'ecosystems; consequently, they' and Choice B is 'ecosystems. Consequently, they'. What do you do in 2 seconds?",
+          choices: [
+            { letter: "A", label: "Pick A because semicolons sound sophisticated", correct: false, spokenFeedback: "Trap! A period and semicolon are 100% identical on the SAT." },
+            { letter: "B", label: "Pick B because periods are safer", correct: false, spokenFeedback: "If B were right, A would also be right!" },
+            { letter: "C", label: "Cross out BOTH A and B immediately", correct: true, spokenFeedback: "1600 Speed! Semicolon = Period, so twins always cancel each other out!" },
+            { letter: "D", label: "Read the whole paragraph twice", correct: false, spokenFeedback: "Eliminate the twins first in 2 seconds!" }
+          ]
+        },
+        {
+          levelTag: "🎯 Question 2 of 3 • 750-Level College Board Trap",
+          prompt: "After crossing out Twins A ('; however,') and B ('. However,'), you see Choice C ('ecosystems, however, they') and Choice D ('ecosystems; they'). The first clause is a complete sentence and the second is a complete sentence. Which wins?",
+          choices: [
+            { letter: "A", label: "Choice C ('ecosystems, however, they')", correct: false, spokenFeedback: "Comma-Splice Trap! ', however,' between two complete sentences is a run-on!" },
+            { letter: "B", label: "Choice D ('ecosystems; they')", correct: true, spokenFeedback: "1600 Bullseye! A semicolon cleanly links two independent clauses without 'however'!" },
+            { letter: "C", label: "Choice A", correct: false, spokenFeedback: "A and B were already eliminated as twins!" },
+            { letter: "D", label: "Choice B", correct: false, spokenFeedback: "A and B were already eliminated as twins!" }
+          ]
+        },
+        {
+          levelTag: "🏆 Question 3 of 3 • 800-Level Module 2 Boss",
+          prompt: "Complete the sentence: 'The hypothesis first proposed by ______ that tropical Pacific temperatures stabilized was confirmed.'",
+          choices: [
+            { letter: "A", label: "paleoclimatologist, Dr. Kim Cobb,", correct: false, spokenFeedback: "Pair-of-Commas Trap! There is no 'the' or 'a' before paleoclimatologist!" },
+            { letter: "B", label: "paleoclimatologist Dr. Kim Cobb", correct: true, spokenFeedback: "1600 Masterclass Complete! Bare title + proper name = ZERO commas!" },
+            { letter: "C", label: "paleoclimatologist, Dr. Kim Cobb", correct: false, spokenFeedback: "Never put a single comma between a title and a name!" },
+            { letter: "D", label: "paleoclimatologist Dr. Kim Cobb,", correct: false, spokenFeedback: "Never put a single comma between the subject and 'that'!" }
+          ]
+        }
+      ],
+      // Lesson 2: Vieta's Sum & Product Mental Bypass
+      [
+        {
+          levelTag: "⚡ Question 1 of 3 • 700-Level Speed Check",
+          prompt: "Using Vieta's Sum formula (−b/a), what is the sum of the solutions to 2x² − 14x + 9 = 0?",
+          choices: [
+            { letter: "A", label: "−7", correct: false, spokenFeedback: "Sign-Flip Trap! −(−14)/2 = +7, not −7!" },
+            { letter: "B", label: "7", correct: true, spokenFeedback: "1600 Speed! −(−14)/2 = 7 in 4 seconds flat!" },
+            { letter: "C", label: "4.5", correct: false, spokenFeedback: "4.5 is c/a (the product of solutions), not the sum!" },
+            { letter: "D", label: "14", correct: false, spokenFeedback: "Coefficient Trap! Don't forget to divide by a = 2!" }
+          ]
+        },
+        {
+          levelTag: "🎯 Question 2 of 3 • 750-Level College Board Trap",
+          prompt: "In 3x² − 18x + k = 0, the product of the solutions (c/a) is equal to twice the sum of the solutions (−b/a). What is k?",
+          choices: [
+            { letter: "A", label: "12", correct: false, spokenFeedback: "Partial-Step Trap! Sum = 6, so twice the sum is 12. Since Product = k/3 = 12, k = 36!" },
+            { letter: "B", label: "18", correct: false, spokenFeedback: "k/3 = 12 means k = 36!" },
+            { letter: "C", label: "36", correct: true, spokenFeedback: "1600 Bullseye! Sum = 18/3 = 6 → Product = k/3 = 12 → k = 36!" },
+            { letter: "D", label: "−36", correct: false, spokenFeedback: "Watch the sign: Sum is +6, so k = +36!" }
+          ]
+        },
+        {
+          levelTag: "🏆 Question 3 of 3 • 800-Level Module 2 Boss",
+          prompt: "The equation 4x² + bx + 28 = 0 has two solutions whose sum is −5. What is the value of b?",
+          choices: [
+            { letter: "A", label: "−20", correct: false, spokenFeedback: "Sign Trap! Sum = −b/4 = −5 → −b = −20 → b = +20!" },
+            { letter: "B", label: "20", correct: true, spokenFeedback: "1600 Masterclass Complete! −b/4 = −5 → b = 20!" },
+            { letter: "C", label: "−5", correct: false, spokenFeedback: "Don't forget to multiply by a = 4!" },
+            { letter: "D", label: "7", correct: false, spokenFeedback: "7 is 28/4 (the product of roots)!" }
+          ]
+        }
+      ]
+    ];
+
+    let currentQuizQuestionIdx = 0;
+    let activeQuizClone = null;
+    let masteredLessons = { 0: false, 1: false, 2: false };
+    let quizPassedMap = {
+      0: [false, false, false],
+      1: [false, false, false],
+      2: [false, false, false]
+    };
+    // 3-Star rating per node (0..3 stars for each of the 9 saga nodes)
+    let quizStarsMap = {
+      0: [3, 3, 0],
+      1: [0, 0, 0],
+      2: [0, 0, 0]
+    };
+    let addisonHearts = 5;
+    let starChestProgress = 6; // Starts at 6/9 stars so 1 fast 3-star win unlocks the Golden Star Chest!
+    let candyBoosters = {
+      hammer: 3,
+      freeze: 3,
+      bomb: 2,
+      double: 2
+    };
+    let iceFreezeSecondsLeft = 0;
+    let doubleRushActiveOnCurrentQ = false;
+    let smashedLettersOnCurrentQ = new Set();
+    let wheelRotationDeg = 0;
+
+    function renderCandySagaMap() {
+      const mapEl = document.getElementById('saga-map-nodes-container');
+      if (!mapEl) return;
+
+      const worldNames = [
+        "🍬 World 1: Synthesis Valley (1580)",
+        "🍭 World 2: Punctuation Ridge (1590)",
+        "👑 World 3: Vieta 1600 Citadel (1600)"
+      ];
+      const nodeColors = [
+        "from-pink-500 to-rose-500 border-pink-300",
+        "from-indigo-500 to-violet-600 border-indigo-300",
+        "from-amber-400 via-orange-500 to-rose-500 border-amber-200"
+      ];
+
+      let nodesHtml = '';
+      for (let m = 0; m < 3; m++) {
+        for (let q = 0; q < 3; q++) {
+          const globalLvl = m * 3 + q + 1;
+          const isBoss = q === 2;
+          const isActive = (m === currentLessonIdx && q === currentQuizQuestionIdx);
+          const stars = (quizStarsMap[m] && quizStarsMap[m][q]) || 0;
+          const passed = (quizPassedMap[m] && quizPassedMap[m][q]) || stars > 0;
+          const starStr = [1, 2, 3].map(s => s <= stars ? '⭐' : '☆').join('');
+          const verticalShift = (globalLvl % 2 === 0) ? '-translate-y-2' : 'translate-y-2';
+
+          nodesHtml += `
+            <div class="flex items-center">
+              <div class="relative flex flex-col items-center ${verticalShift}">
+                ${isActive ? `
+                  <div class="avatar-bounce -mb-1 z-20 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shadow-md border border-white flex items-center gap-0.5">
+                    <span>🩰👑</span><span>YOU</span>
+                  </div>
+                ` : `<div class="h-4"></div>`}
+
+                <button onclick="jumpToSagaNode(${m}, ${q})"
+                        class="saga-node relative ${isBoss ? 'w-16 h-16 rounded-2xl' : 'w-13 h-13 w-14 h-14 rounded-full'} bg-gradient-to-br ${
+                          passed ? 'from-emerald-400 to-teal-600 border-emerald-200' : nodeColors[m]
+                        } border-2 text-white flex flex-col items-center justify-center ${
+                          isActive ? 'ring-4 ring-amber-400/80 scale-110' : ''
+                        }"
+                        title="${worldNames[m]} • Level ${globalLvl}">
+                  <span class="text-[10px] font-black uppercase leading-none opacity-90">${isBoss ? '👑 BOSS' : 'LVL'}</span>
+                  <span class="text-base font-black leading-tight">${globalLvl}</span>
+                </button>
+
+                <div class="mt-1 px-1.5 py-0.5 rounded-md bg-[var(--card)]/90 border border-[var(--border)] text-[10px] font-bold tracking-tighter shadow-sm">
+                  ${starStr}
+                </div>
+                <span class="text-[9px] font-extrabold text-[var(--muted-foreground)] mt-0.5">
+                  ${isBoss ? `+10 SAT Pts` : `M${m + 1}•Q${q + 1}`}
+                </span>
+              </div>
+
+              ${globalLvl < 9 ? `
+                <div class="w-5 md:w-8 h-1.5 mx-0.5 rounded-full ${
+                  passed ? 'bg-gradient-to-r from-amber-400 to-emerald-400' : 'bg-[var(--border)]'
+                }"></div>
+              ` : ''}
+            </div>
+          `;
+        }
+      }
+      mapEl.innerHTML = nodesHtml;
+    }
+
+    function jumpToSagaNode(moduleIdx, qIdx) {
+      if (currentLessonIdx !== moduleIdx) {
+        loadLwwLesson(moduleIdx);
+      }
+      selectLessonQuizQuestion(qIdx);
+      playVictorySound('combo', 2);
+      const card = document.getElementById('lesson-quiz-card');
+      if (card) {
+        card.classList.remove('candy-pop-anim');
+        void card.offsetWidth;
+        card.classList.add('candy-pop-anim');
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      const globalLvl = moduleIdx * 3 + qIdx + 1;
+      showToast(`🍬 Entered Saga Level ${globalLvl} (${qIdx === 2 ? '👑 800 BOSS LEVEL' : '⭐⭐⭐ Speed Blitz'})!`);
+    }
+
+    function renderLwwLessonPills() {
+      renderCandySagaMap();
+      const cardsContainer = document.getElementById('course-curriculum-cards');
+      if (cardsContainer) {
+        cardsContainer.innerHTML = strategyLessons.map((s, idx) => {
+          const isCurrent = idx === currentLessonIdx;
+          const isMastered = masteredLessons[idx];
+          const passedCount = (quizPassedMap[idx] || []).filter(Boolean).length;
+          const worldStars = (quizStarsMap[idx] || [0, 0, 0]).reduce((a, b) => a + b, 0);
+          return `
+            <div class="p-4 rounded-2xl border-2 transition flex flex-col justify-between gap-3 ${
+              isCurrent
+                ? 'border-indigo-500 bg-indigo-500/5 shadow-sm'
+                : 'border-[var(--border)] bg-[var(--background)] hover:border-indigo-500/40'
+            }">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold ${
+                    isMastered ? 'bg-emerald-500 text-white' : 'bg-indigo-500/10 text-indigo-500'
+                  }">
+                    ${isMastered ? '✅ WORLD CRUSHED (+10 PTS)' : `WORLD ${idx + 1} • +10 SAT PTS`}
+                  </span>
+                  <span class="text-xs font-extrabold text-amber-500">⭐ ${worldStars}/9 Stars</span>
+                </div>
+                <h3 class="text-sm font-extrabold text-[var(--foreground)]">${s.title}</h3>
+                <p class="text-xs text-[var(--muted-foreground)] line-clamp-2">${s.coreRule}</p>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="loadLwwLesson(${idx}); startGuidedLessonHere();" class="px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold text-center">
+                  📖 1. Watch Rule
+                </button>
+                <button onclick="loadLwwLesson(${idx}); jumpToLessonQuiz();" class="px-2.5 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-emerald-500 hover:opacity-95 text-white text-xs font-black text-center shadow-sm">
+                  🍬 2. Crush Quiz (${passedCount}/3)
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function startGuidedLessonHere() {
+      switchTab('lww', document.getElementById('nav-tab-lww'));
+      setWatchStep(0);
+      const el = document.getElementById('active-lesson-workspace');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      speakCurrentLessonRule();
+      showToast(`📖 Started World ${currentLessonIdx + 1}: Step 1 Rule + Step 2 Walkthrough`);
+    }
+
+    function speakCurrentLessonRule() {
+      const s = strategyLessons[currentLessonIdx];
+      speakTextOutLoud(`${s.title}. ${s.coreRule}`);
+    }
+
+    function jumpToLessonQuiz() {
+      switchTab('lww', document.getElementById('nav-tab-lww'));
+      const card = document.getElementById('lesson-quiz-card');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast(`🍬 World ${currentLessonIdx + 1} Crush Quiz Ready — Collect ⭐⭐⭐ Stars!`);
+    }
+
+    // =========================================================================
+    // 🎮 CANDY-CRUSH GAMIFICATION ENGINE: CALLOUTS, BOOSTERS, WHEEL, CHEST
+    // =========================================================================
+    let addisonXP = 1450;
+    let addisonGems = 350;
+    let addisonCombo = 1;
+    let postDanceRecoveryActive = false;
+    let hesitationTenths = 0;
+    let hesitationInterval = null;
+    let exposedAssassinSet = new Set();
+    let clutchModeActive = false;
+    let clutchSecondsLeft = 360;
+
+    const danceAnchors = [
+      "Count 1–2: Spot the Goal Verb ('emphasize a difference') • Count 3–6: Sweep choices for the Pivot Word ('Whereas/Unlike') • Count 7–8: Lock in & leap to next question (10s Tempo!).",
+      "Count 1–2: Scan punctuation at the end of choices A–D • Count 3–4: Spot identical Semicolon vs. Period Twins & cross BOTH out • Count 5–8: Check if Title has 'the/a' before Name!",
+      "Count 1–2: Spot 'sum or product of solutions' • Count 3–5: Pas de Bourrée fraction −b/a for Sum, c/a for Product • Count 6–8: Check leading coefficient a ≠ 1!"
+    ];
+
+    const feynmanChallenges = [
+      {
+        studentPrompt: "🧠 Confused 1450 Student says: 'Hey Addison, on this Rhetorical Synthesis question I spent 90 seconds reading all 6 bullet points first so I wouldn't miss a fact. Why was that a trap, and what should I do instead?'",
+        options: [
+          { label: "Explain: 'All 4 choices are already factually true! Read ONLY the prompt goal verb and match the transition word in 10 seconds.'", correct: true, reply: "🔥 90% Feynman Retention Locked In! You explained the Blind-to-Bullets rule like a 1600 tutor! (+150 XP & +75 Gems)" },
+          { label: "Explain: 'Read the bullets twice as fast next time.'", correct: false, reply: "Wait—even fast reading wastes 45 seconds! Tell them to skip the bullets and read the goal verb first." }
+        ]
+      },
+      {
+        studentPrompt: "🧠 Confused 1450 Student says: 'Addison, Choice A has a semicolon before however and Choice B has a period before However. How do I pick between A and B?'",
+        options: [
+          { label: "Explain: 'On the SAT, a semicolon and a period are 100% grammatically identical—so A and B cancel each other out! Cross BOTH out in 2 seconds.'", correct: true, reply: "🔥 1600 Feynman Mastery! Teaching the Twin-Elimination rule locks it into permanent memory! (+150 XP & +75 Gems)" },
+          { label: "Explain: 'Pick Choice A because semicolons look more formal.'", correct: false, reply: "Remember: Semicolon = Period, so neither twin can be uniquely correct!" }
+        ]
+      },
+      {
+        studentPrompt: "🧠 Confused 1450 Student says: 'In 3x² − 18x + k = 0, the product of roots is twice the sum. Since the sum is 6, twice the sum is 12, so I picked k = 12. What trap did I fall into?'",
+        options: [
+          { label: "Explain: 'You fell for the Coefficient Amnesia Trap! Product is c/a = k/3. Since k/3 = 12, you must multiply by a = 3 to get k = 36!'", correct: true, reply: "🔥 Genius Explanation! You spotted the exact Partial-Step Trap College Board uses on Module 2! (+150 XP & +75 Gems)" },
+          { label: "Explain: 'You should have used the quadratic formula.'", correct: false, reply: "Never use the quadratic formula—just remind them that Product = c/a = k/3!" }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 🎆 FULL-SCREEN 60FPS PYROTECHNIC FIREWORKS, SHOCKWAVES & AUDIO ENGINE
+    // =========================================================================
+    let fwRockets = [];
+    let fwSparks = [];
+    let fwShockwaves = [];
+    let fwTexts = [];
+    let fwAnimRunning = false;
+    window.__lastClickX = window.innerWidth * 0.5;
+    window.__lastClickY = window.innerHeight * 0.45;
+
+    window.addEventListener('pointerdown', (e) => {
+      if (e && typeof e.clientX === 'number') {
+        window.__lastClickX = e.clientX;
+        window.__lastClickY = e.clientY;
+      }
+    });
+
+    function resizeFireworksCanvas() {
+      const c = document.getElementById('fireworks-stage-canvas');
+      if (!c) return;
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeFireworksCanvas);
+
+    function playFireworkBoomAndCrackle(isGrandFinale = false) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+
+        // 1. Deep Pyrotechnic Mortar Thump
+        const boomOsc = ctx.createOscillator();
+        const boomGain = ctx.createGain();
+        boomOsc.type = 'sine';
+        boomOsc.frequency.setValueAtTime(145, ctx.currentTime);
+        boomOsc.frequency.exponentialRampToValueAtTime(32, ctx.currentTime + 0.32);
+        boomGain.gain.setValueAtTime(isGrandFinale ? 0.16 : 0.11, ctx.currentTime);
+        boomGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.34);
+        boomOsc.connect(boomGain);
+        boomGain.connect(ctx.destination);
+        boomOsc.start(ctx.currentTime);
+        boomOsc.stop(ctx.currentTime + 0.35);
+
+        // 2. White-Noise Sparkle Crackle Burst
+        const bufferSize = ctx.sampleRate * 0.28;
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.09));
+        }
+        const whiteNoise = ctx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 2400;
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.08, ctx.currentTime + 0.04);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+        whiteNoise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(ctx.destination);
+        whiteNoise.start(ctx.currentTime + 0.04);
+      } catch (e) {}
+    }
+
+    function playVictorySound(type = 'success', comboStep = 1) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const pitchMult = Math.min(1.5, 1 + (Math.max(1, comboStep) - 1) * 0.08);
+        let baseNotes = [587.33, 880, 1174.66];
+        if (type === 'boss') baseNotes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+        else if (type === 'hammer') baseNotes = [330, 493.88, 783.99];
+        else if (type === 'miss') baseNotes = [311.13, 277.18];
+
+        baseNotes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type === 'miss' ? 'sawtooth' : 'triangle';
+          osc.frequency.value = freq * (type === 'miss' ? 1 : pitchMult);
+          gain.gain.setValueAtTime(0.09, ctx.currentTime + idx * 0.065);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.065 + 0.26);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.065);
+          osc.stop(ctx.currentTime + idx * 0.065 + 0.27);
+        });
+        if (type !== 'miss') {
+          playFireworkBoomAndCrackle(type === 'boss');
+        }
+      } catch (e) {}
+    }
+
+    function flashScreenAura() {
+      const aura = document.getElementById('screen-flash-aura');
+      if (!aura) return;
+      aura.style.opacity = '1';
+      clearTimeout(window.__auraTimer);
+      window.__auraTimer = setTimeout(() => {
+        aura.style.opacity = '0';
+      }, 420);
+    }
+
+    function explodeFireworkShell(x, y, palette, pattern = 'chrysanthemum') {
+      fwShockwaves.push({
+        x,
+        y,
+        radius: 6,
+        maxRadius: pattern === 'boss' ? 190 : 125,
+        alpha: 0.95,
+        color: palette[0]
+      });
+
+      const count = pattern === 'boss' ? 95 : 64;
+      for (let i = 0; i < count; i++) {
+        let vx, vy;
+        if (pattern === 'heart') {
+          const t = (i / count) * Math.PI * 2;
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+          vx = hx * 0.34 + (Math.random() - 0.5) * 0.6;
+          vy = hy * 0.34 + (Math.random() - 0.5) * 0.6;
+        } else {
+          const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.15;
+          const speed = (pattern === 'boss' ? 3.2 : 2.2) + Math.random() * 5.8;
+          vx = Math.cos(angle) * speed;
+          vy = Math.sin(angle) * speed;
+        }
+        fwSparks.push({
+          x,
+          y,
+          vx,
+          vy,
+          alpha: 1,
+          decay: 0.012 + Math.random() * 0.012,
+          size: 2.4 + Math.random() * 2.8,
+          color: palette[i % palette.length],
+          twinkle: Math.random() > 0.35
+        });
+      }
+
+      const floatingIcons = ['⭐', '💎', '👑', '🔥', '✨', '🩰', '1600!'];
+      for (let j = 0; j < 4; j++) {
+        fwTexts.push({
+          x: x + (Math.random() - 0.5) * 70,
+          y: y + (Math.random() - 0.5) * 30,
+          vy: -1.6 - Math.random() * 1.4,
+          alpha: 1,
+          text: floatingIcons[(j + Math.floor(Math.random() * floatingIcons.length)) % floatingIcons.length]
+        });
+      }
+    }
+
+    function launchFireworkRocket(startX, targetX, targetY, palette, pattern = 'chrysanthemum') {
+      resizeFireworksCanvas();
+      const h = window.innerHeight || 800;
+      const sx = startX ?? (window.innerWidth * (0.18 + Math.random() * 0.64));
+      const tx = targetX ?? (window.innerWidth * (0.18 + Math.random() * 0.64));
+      const ty = targetY ?? (h * (0.14 + Math.random() * 0.34));
+      const frames = 22 + Math.floor(Math.random() * 10);
+      fwRockets.push({
+        x: sx,
+        y: h - 10,
+        vx: (tx - sx) / frames,
+        vy: (ty - (h - 10)) / frames,
+        framesLeft: frames,
+        palette,
+        pattern,
+        trail: []
+      });
+      startFireworksLoop();
+    }
+
+    function startFireworksLoop() {
+      if (fwAnimRunning) return;
+      fwAnimRunning = true;
+      const canvas = document.getElementById('fireworks-stage-canvas');
+      if (!canvas) {
+        fwAnimRunning = false;
+        return;
+      }
+      resizeFireworksCanvas();
+      const ctx = canvas.getContext('2d');
+
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Update & draw ascending rockets with golden comet tails
+        for (let i = fwRockets.length - 1; i >= 0; i--) {
+          const r = fwRockets[i];
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > 8) r.trail.shift();
+          r.x += r.vx;
+          r.y += r.vy;
+          r.framesLeft--;
+
+          // Draw comet trail
+          for (let t = 0; t < r.trail.length; t++) {
+            const pt = r.trail[t];
+            ctx.fillStyle = `rgba(251, 191, 36, ${(t + 1) / r.trail.length * 0.75})`;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Draw rocket head
+          ctx.save();
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = r.palette[0];
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          if (r.framesLeft <= 0) {
+            explodeFireworkShell(r.x, r.y, r.palette, r.pattern);
+            fwRockets.splice(i, 1);
+          }
+        }
+
+        // Update & draw neon shockwave rings
+        for (let i = fwShockwaves.length - 1; i >= 0; i--) {
+          const sw = fwShockwaves[i];
+          sw.radius += (sw.maxRadius - sw.radius) * 0.16;
+          sw.alpha -= 0.032;
+          if (sw.alpha <= 0) {
+            fwShockwaves.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.strokeStyle = sw.color;
+          ctx.globalAlpha = Math.max(0, sw.alpha);
+          ctx.lineWidth = 3;
+          ctx.shadowColor = sw.color;
+          ctx.shadowBlur = 16;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Update & draw glowing firework sparks
+        for (let i = fwSparks.length - 1; i >= 0; i--) {
+          const sp = fwSparks[i];
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.vx *= 0.965;
+          sp.vy = sp.vy * 0.965 + 0.085; // gravity
+          sp.alpha -= sp.decay;
+          if (sp.alpha <= 0) {
+            fwSparks.splice(i, 1);
+            continue;
+          }
+          const flicker = sp.twinkle && Math.random() > 0.7 ? 0.35 : 1;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sp.alpha * flicker);
+          ctx.fillStyle = sp.color;
+          ctx.shadowColor = sp.color;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Update & draw floating emoji/score fountains
+        for (let i = fwTexts.length - 1; i >= 0; i--) {
+          const ft = fwTexts[i];
+          ft.y += ft.vy;
+          ft.alpha -= 0.018;
+          if (ft.alpha <= 0) {
+            fwTexts.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.alpha);
+          ctx.font = 'bold 18px sans-serif';
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        if (fwRockets.length > 0 || fwSparks.length > 0 || fwShockwaves.length > 0 || fwTexts.length > 0) {
+          requestAnimationFrame(step);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          fwAnimRunning = false;
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    function showCandyCallout(combo, earnedXP, earnedGems, starsEarned = 3, customTitle = null) {
+      const overlay = document.getElementById('candy-callout-overlay');
+      const badge = document.getElementById('candy-callout-badge');
+      const sub = document.getElementById('candy-callout-sub');
+      if (!overlay || !badge || !sub) return;
+
+      const calloutTitles = {
+        1: "🎆 SWEET! +3 STARS!",
+        2: "🍭 TASTY! 2x COMBO!",
+        3: "🔥 DELICIOUS! 3x STREAK!",
+        4: "⚡ SUGAR CRUSH! 4x BLITZ!",
+        5: "👑 DIVINE 1600 FRENZY! 5x!"
+      };
+      const titleText = customTitle || calloutTitles[Math.min(5, Math.max(1, combo))];
+      const starIcons = "⭐".repeat(Math.max(1, starsEarned));
+      badge.textContent = titleText;
+      sub.textContent = `${starIcons} +${earnedXP} XP • +${earnedGems} 💎 Gems!`;
+
+      overlay.classList.remove('hidden');
+      overlay.style.animation = 'none';
+      void overlay.offsetWidth;
+      overlay.style.animation = 'calloutPop 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards';
+
+      clearTimeout(window.__calloutHideTimer);
+      window.__calloutHideTimer = setTimeout(() => {
+        overlay.classList.add('hidden');
+      }, 1360);
+    }
+
+    function fireCelebrationConfetti(isGrandFinale = false) {
+      resizeFireworksCanvas();
+      flashScreenAura();
+
+      const palettes = [
+        ['#ec4899', '#f43f5e', '#fbbf24', '#ffffff'],
+        ['#06b6d4', '#38bdf8', '#a855f7', '#f59e0b'],
+        ['#10b981', '#34d399', '#fde047', '#6366f1'],
+        ['#f59e0b', '#fb7185', '#c084fc', '#22d3ee']
+      ];
+
+      // Immediate explosion right at Addison's click position!
+      explodeFireworkShell(
+        window.__lastClickX || window.innerWidth * 0.5,
+        window.__lastClickY || window.innerHeight * 0.42,
+        palettes[0],
+        isGrandFinale ? 'boss' : 'chrysanthemum'
+      );
+      startFireworksLoop();
+
+      // Launch multi-rocket sky salvo!
+      const rocketCount = isGrandFinale ? 7 : 3;
+      for (let r = 0; r < rocketCount; r++) {
+        setTimeout(() => {
+          const pal = palettes[r % palettes.length];
+          const pat = r % 3 === 1 ? 'heart' : (isGrandFinale ? 'boss' : 'chrysanthemum');
+          launchFireworkRocket(null, null, null, pal, pat);
+          if (r % 2 === 1) playFireworkBoomAndCrackle(isGrandFinale);
+        }, r * 210);
+      }
+    }
+
+    function triggerGrandFinaleFireworksShow() {
+      playVictorySound('boss', 5);
+      fireCelebrationConfetti(true);
+      showCandyCallout(5, 500, 100, 3, "🎆 1600 GRAND FINALE SHOW! 🎆");
+      showToast("🎆 Launching 7-Rocket 1600 Grand Finale Fireworks Show!");
+    }
+
+    function updateHeartsAndChestUI() {
+      const heartsEl = document.getElementById('hud-hearts-display');
+      const countEl = document.getElementById('hud-hearts-count');
+      if (heartsEl && countEl) {
+        heartsEl.textContent = "❤️".repeat(addisonHearts) + "🖤".repeat(Math.max(0, 5 - addisonHearts));
+        countEl.textContent = `${addisonHearts}/5`;
+      }
+      const starsEl = document.getElementById('hud-stars-val');
+      const chestBtn = document.getElementById('btn-star-chest');
+      const chestIcon = document.getElementById('star-chest-icon');
+      if (starsEl) starsEl.textContent = String(starChestProgress);
+      if (chestBtn && chestIcon) {
+        if (starChestProgress >= 9) {
+          chestIcon.textContent = "👑🎁";
+          chestBtn.classList.add('chest-ready-wiggle');
+        } else {
+          chestIcon.textContent = "🎁";
+          chestBtn.classList.remove('chest-ready-wiggle');
+        }
+      }
+      // Update Booster inventory counts
+      ['hammer', 'freeze', 'bomb', 'double'].forEach(k => {
+        const el = document.getElementById('booster-count-' + k);
+        if (el) el.textContent = 'x' + candyBoosters[k];
+      });
+    }
+
+    function refillHeartsWithClone() {
+      if (addisonHearts >= 5) {
+        showToast("❤️❤️❤️❤️❤️ All 5 Hearts are full! Keep your streak alive!");
+        return;
+      }
+      addisonHearts = 5;
+      updateHeartsAndChestUI();
+      spawnLessonQuizClone();
+      playVictorySound('combo', 3);
+      showCandyCallout(3, 50, 25, 3, "❤️ 5/5 HEARTS RESTORED!");
+    }
+
+    function claimStarTreasureChest() {
+      if (starChestProgress < 9) {
+        showToast(`⭐ Collect ${9 - starChestProgress} more Stars on Quiz Questions to unlock the Golden Star Chest!`);
+        return;
+      }
+      starChestProgress = Math.max(0, starChestProgress - 9);
+      candyBoosters.hammer += 1;
+      candyBoosters.freeze += 1;
+      updateHeartsAndChestUI();
+      awardGamificationReward(250, 120, "🎁 Golden Star Chest Opened! (+1 Hammer & +1 Ice Freeze)", true, "🎁 STAR CHEST JACKPOT!");
+    }
+
+    function toggleBoosterWheelModal() {
+      const modal = document.getElementById('wheel-modal');
+      if (modal) modal.classList.toggle('hidden');
+    }
+
+    function spinDailyBoosterWheel() {
+      const disc = document.getElementById('booster-wheel-disc');
+      const readout = document.getElementById('wheel-prize-readout');
+      if (!disc || !readout) return;
+
+      const prizes = [
+        { label: "🔨 +2 Lollipop Trap Hammers & +80 💎 Gems!", hammer: 2, freeze: 0, bomb: 0, double: 0, gems: 80 },
+        { label: "❄️ +2 Time Freeze Ice Bombs & +90 💎 Gems!", hammer: 0, freeze: 2, bomb: 0, double: 0, gems: 90 },
+        { label: "💣 +2 Color-Bomb 50/50 Zappers & +100 💎 Gems!", hammer: 0, freeze: 0, bomb: 2, double: 0, gems: 100 },
+        { label: "🌟 JACKPOT! +1 of EVERY Booster & +150 💎 Gems!", hammer: 1, freeze: 1, bomb: 1, double: 1, gems: 150 }
+      ];
+      const pick = prizes[Math.floor(Math.random() * prizes.length)];
+      wheelRotationDeg += 1080 + Math.floor(Math.random() * 360);
+      disc.style.transform = `rotate(${wheelRotationDeg}deg)`;
+      readout.textContent = "🎰 Spinning the 1600 Wheel...";
+      playVictorySound('combo', 2);
+
+      setTimeout(() => {
+        candyBoosters.hammer += pick.hammer;
+        candyBoosters.freeze += pick.freeze;
+        candyBoosters.bomb += pick.bomb;
+        candyBoosters.double += pick.double;
+        updateHeartsAndChestUI();
+        readout.textContent = `🎉 WON: ${pick.label}`;
+        awardGamificationReward(120, pick.gems, pick.label, true, "🎰 WHEEL JACKPOT!");
+      }, 2400);
+    }
+
+    function useCandyBooster(type) {
+      if ((candyBoosters[type] || 0) <= 0) {
+        showToast("🎡 Out of that Booster! Spin the Daily Wheel or open a Star Chest for more!");
+        toggleBoosterWheelModal();
+        return;
+      }
+      const bank = lessonQuizBank[currentLessonIdx] || [];
+      const qObj = activeQuizClone || bank[currentQuizQuestionIdx];
+      if (!qObj) return;
+
+      const statusEl = document.getElementById('active-booster-status');
+
+      if (type === 'hammer') {
+        const wrongChoices = qObj.choices.filter(c => !c.correct && !smashedLettersOnCurrentQ.has(c.letter));
+        if (wrongChoices.length === 0) {
+          showToast("🔨 All wrong trap choices are already smashed!");
+          return;
+        }
+        candyBoosters.hammer--;
+        const target = wrongChoices[0];
+        smashedLettersOnCurrentQ.add(target.letter);
+        renderActiveQuizPrompt(qObj);
+        playVictorySound('hammer', 3);
+        fireCelebrationConfetti(false);
+        if (statusEl) statusEl.textContent = `🔨 Smashed Trap Option ${target.letter}!`;
+        showCandyCallout(2, 40, 15, 3, `🔨 TRAP ${target.letter} SMASHED!`);
+      } else if (type === 'freeze') {
+        candyBoosters.freeze--;
+        iceFreezeSecondsLeft = 10;
+        hesitationTenths = 0;
+        updateHesitationRadarUI();
+        playVictorySound('combo', 3);
+        fireCelebrationConfetti(false);
+        if (statusEl) statusEl.textContent = "❄️ Timer Frozen for 10s (⭐⭐⭐ Guaranteed!)";
+        showCandyCallout(3, 40, 15, 3, "❄️ TIME FREEZE! ⭐⭐⭐ LOCK!");
+      } else if (type === 'bomb') {
+        const wrongChoices = qObj.choices.filter(c => !c.correct && !smashedLettersOnCurrentQ.has(c.letter));
+        if (wrongChoices.length === 0) {
+          showToast("💣 Decoys already cleared!");
+          return;
+        }
+        candyBoosters.bomb--;
+        wrongChoices.slice(0, 2).forEach(w => smashedLettersOnCurrentQ.add(w.letter));
+        renderActiveQuizPrompt(qObj);
+        playVictorySound('boss', 4);
+        fireCelebrationConfetti(true);
+        if (statusEl) statusEl.textContent = "💣 50/50 Color Bomb Zapped 2 Traps!";
+        showCandyCallout(4, 60, 25, 3, "💣 COLOR BOMB! 2 TRAPS ZAPPED!");
+      } else if (type === 'double') {
+        candyBoosters.double--;
+        doubleRushActiveOnCurrentQ = true;
+        playVictorySound('boss', 5);
+        fireCelebrationConfetti(true);
+        if (statusEl) statusEl.textContent = "🌟 2X SUGAR RUSH ACTIVE!";
+        showCandyCallout(5, 80, 40, 3, "🌟 2X SUGAR RUSH ACTIVE!");
+      }
+      updateHeartsAndChestUI();
+    }
+
+    function awardGamificationReward(xpDelta, gemsDelta, reasonLabel, isBoss = false, customCallout = null) {
+      const frenzyMult = addisonCombo >= 4 ? 2 : 1;
+      const rushMult = doubleRushActiveOnCurrentQ ? 2 : 1;
+      const mult = Math.max(1, addisonCombo) * rushMult;
+      const earnedXP = xpDelta * mult;
+      const earnedGems = gemsDelta * frenzyMult * rushMult;
+      addisonXP += earnedXP;
+      addisonGems += earnedGems;
+
+      const level = Math.min(10, 7 + Math.floor((addisonXP - 1400) / 300));
+      const ranks = {
+        7: "Level 7 • Prima Strategist",
+        8: "Level 8 • Trap Breaker",
+        9: "Level 9 • Module 2 Boss",
+        10: "Level 10 • 👑 1600 Grandmaster"
+      };
+
+      const lvlCircle = document.getElementById('hud-level-circle');
+      const rankEl = document.getElementById('hud-rank-title');
+      const xpTextEl = document.getElementById('hud-xp-text');
+      const xpBarEl = document.getElementById('hud-xp-bar');
+      const gemsEl = document.getElementById('hud-gems-val');
+      const vaultGemsEl = document.getElementById('vault-gems-balance');
+      const comboEl = document.getElementById('hud-combo-val');
+      const hudBar = document.getElementById('gamification-hud-bar');
+
+      if (lvlCircle) lvlCircle.textContent = 'L' + level;
+      if (rankEl) rankEl.textContent = ranks[level] || ranks[10];
+      if (xpTextEl) xpTextEl.textContent = `${addisonXP.toLocaleString()} / 2,400 XP`;
+      if (xpBarEl) xpBarEl.style.width = Math.min(100, Math.round((addisonXP / 2400) * 100)) + '%';
+      if (gemsEl) gemsEl.textContent = String(addisonGems);
+      if (vaultGemsEl) vaultGemsEl.textContent = String(addisonGems);
+      if (comboEl) comboEl.textContent = `${addisonCombo}x${addisonCombo >= 3 ? ' 🔥' : ''}`;
+      if (hudBar) {
+        hudBar.classList.toggle('sugar-frenzy-glow', addisonCombo >= 3);
+      }
+
+      playVictorySound(isBoss ? 'boss' : 'success', addisonCombo);
+      fireCelebrationConfetti(isBoss || addisonCombo >= 3);
+      showCandyCallout(addisonCombo, earnedXP, earnedGems, 3, customCallout);
+      showToast(`🎆 +${earnedXP} XP & +${earnedGems} 💎 Gems (${reasonLabel})`);
+    }
+
+    function unlockTrophyBadge(badgeId) {
+      const el = document.getElementById(badgeId);
+      if (!el) return;
+      el.classList.remove('opacity-50');
+      el.className = "px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-500 font-extrabold shadow-sm animate-fade-in";
+    }
+
+    function togglePostDanceRecoveryMode() {
+      postDanceRecoveryActive = !postDanceRecoveryActive;
+      const btn = document.getElementById('btn-dance-recovery');
+      const banner = document.getElementById('dance-recovery-banner');
+      if (btn) {
+        btn.innerHTML = `<span>🩰</span> Post-Dance Mode: ${postDanceRecoveryActive ? 'ON ✨' : 'OFF'}`;
+      }
+      if (banner) {
+        banner.classList.toggle('hidden', !postDanceRecoveryActive);
+      }
+      showToast(postDanceRecoveryActive
+        ? "🩰 Post-Dance Recovery Mode ON: Relaxed timers & 8-Count Dance Anchors active!"
+        : "⏱️ Standard 1600 Speed Pace Mode restored");
+    }
+
+    // =========================================================================
+    // ⏱️ UPGRADE #3: HESITATION RADAR PER-QUESTION PACE TIMER (+ ICE FREEZE)
+    // =========================================================================
+    function startHesitationRadar() {
+      if (hesitationInterval) clearInterval(hesitationInterval);
+      hesitationTenths = 0;
+      iceFreezeSecondsLeft = 0;
+      updateHesitationRadarUI();
+      hesitationInterval = setInterval(() => {
+        if (iceFreezeSecondsLeft > 0) {
+          iceFreezeSecondsLeft = Math.max(0, +(iceFreezeSecondsLeft - 0.1).toFixed(1));
+        } else if (!postDanceRecoveryActive) {
+          hesitationTenths++;
+        }
+        updateHesitationRadarUI();
+      }, 100);
+    }
+
+    function updateHesitationRadarUI() {
+      const secs = (hesitationTenths / 10).toFixed(1);
+      const readout = document.getElementById('hesitation-timer-readout');
+      const bar = document.getElementById('hesitation-progress-bar');
+      if (!readout || !bar) return;
+
+      if (iceFreezeSecondsLeft > 0) {
+        readout.textContent = `❄️ ICE FROZEN (${iceFreezeSecondsLeft.toFixed(1)}s) • ⭐⭐⭐ Locked!`;
+        readout.className = "font-mono font-extrabold text-cyan-400";
+        bar.style.width = "100%";
+        bar.className = "h-full ice-frozen-bar transition-all duration-200";
+        return;
+      }
+
+      if (postDanceRecoveryActive) {
+        readout.textContent = "🩰 Zero-Stress Recovery Flow • ⭐⭐⭐";
+        readout.className = "font-mono font-extrabold text-violet-500";
+        bar.style.width = "100%";
+        bar.className = "h-full bg-violet-500 transition-all duration-200";
+        return;
+      }
+
+      const pct = Math.min(100, (hesitationTenths / 150) * 100);
+      bar.style.width = `${pct}%`;
+      if (hesitationTenths <= 150) {
+        readout.textContent = `${secs}s / 15.0s • ⭐⭐⭐ 3-Star Speed Zone`;
+        readout.className = "font-mono font-extrabold text-emerald-500";
+        bar.className = "h-full bg-emerald-500 transition-all duration-200";
+      } else {
+        readout.textContent = `${secs}s / 15.0s • ⭐⭐ Hesitation (>15s)`;
+        readout.className = "font-mono font-extrabold text-amber-500";
+        bar.className = "h-full bg-amber-500 transition-all duration-200";
+      }
+    }
+
+    function loadLwwLesson(idx) {
+      currentLessonIdx = idx;
+      currentWatchStep = 0;
+      currentQuizQuestionIdx = 0;
+      activeQuizClone = null;
+      const s = strategyLessons[idx];
+      document.getElementById('lww-category-badge').textContent = s.tag;
+      document.getElementById('lww-title').textContent = s.title;
+      document.getElementById('lww-time-badge').textContent = s.timeSaved;
+      document.getElementById('lww-visual-rule').textContent = s.coreRule;
+      const danceEl = document.getElementById('lww-dance-anchor');
+      if (danceEl) danceEl.textContent = danceAnchors[idx] || danceAnchors[0];
+
+      updateHeartsAndChestUI();
+      renderLwwLessonPills();
+      setWatchStep(0);
+      selectLessonQuizQuestion(0);
+    }
+
+    function selectLessonQuizQuestion(qIdx) {
+      currentQuizQuestionIdx = qIdx;
+      activeQuizClone = null;
+      smashedLettersOnCurrentQ = new Set();
+      doubleRushActiveOnCurrentQ = false;
+      const statusEl = document.getElementById('active-booster-status');
+      if (statusEl) statusEl.textContent = "Ready!";
+
+      const bank = lessonQuizBank[currentLessonIdx] || [];
+      const q = bank[qIdx] || bank[0];
+      if (!q) return;
+
+      [0, 1, 2].forEach(i => {
+        const btn = document.getElementById('quiz-lvl-btn-' + i);
+        if (!btn) return;
+        const passed = quizPassedMap[currentLessonIdx] && quizPassedMap[currentLessonIdx][i];
+        const stars = (quizStarsMap[currentLessonIdx] && quizStarsMap[currentLessonIdx][i]) || 0;
+        const labels = ["Q1: Speed Check", "Q2: Trap Spotter", "Q3: 800 Boss"];
+        btn.textContent = (passed ? "⭐".repeat(Math.max(1, stars)) + " " : "") + labels[i];
+        if (i === qIdx) {
+          btn.className = "py-1.5 px-2 rounded-lg border-2 border-pink-500 bg-pink-500/15 text-pink-500 text-xs font-extrabold text-center";
+        } else if (passed) {
+          btn.className = "py-1.5 px-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-500 text-xs font-bold text-center";
+        } else {
+          btn.className = "py-1.5 px-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] text-xs font-bold text-center";
+        }
+      });
+
+      const badge = document.getElementById('lww-quiz-progress-badge');
+      if (badge) badge.textContent = `Saga Level ${currentLessonIdx * 3 + qIdx + 1} of 9`;
+
+      renderCandySagaMap();
+      renderActiveQuizPrompt(q);
+      startHesitationRadar();
+    }
+
+    function renderActiveQuizPrompt(qObj) {
+      const diffEl = document.getElementById('lww-quiz-difficulty-tag');
+      if (diffEl) diffEl.textContent = qObj.levelTag;
+      document.getElementById('lww-practice-prompt').textContent = qObj.prompt;
+      document.getElementById('lww-practice-feedback').classList.add('hidden');
+
+      const choicesEl = document.getElementById('lww-practice-choices');
+      choicesEl.innerHTML = qObj.choices.map(c => {
+        const isSmashed = smashedLettersOnCurrentQ.has(c.letter);
+        if (isSmashed) {
+          return `
+            <button disabled class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-left text-xs font-bold flex items-center gap-2 opacity-45 line-through cursor-not-allowed">
+              <span class="w-6 h-6 rounded-lg bg-rose-500/20 text-rose-500 flex items-center justify-center shrink-0">💥</span>
+              <span>${c.label} (SMASHED TRAP)</span>
+            </button>
+          `;
+        }
+        return `
+          <button onclick="checkLwwPractice('${c.letter}')" class="booster-btn p-3 rounded-xl bg-[var(--card)] hover:bg-indigo-500/10 border border-[var(--border)] text-left text-xs font-bold flex items-center gap-2 transition">
+            <span class="w-6 h-6 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center shrink-0">${c.letter}</span>
+            <span>${c.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function spawnLessonQuizClone() {
+      smashedLettersOnCurrentQ = new Set();
+      const bank = lessonQuizBank[currentLessonIdx] || [];
+      const baseQ = bank[currentQuizQuestionIdx];
+      if (baseQ && baseQ.clone) {
+        activeQuizClone = baseQ.clone;
+        renderActiveQuizPrompt(activeQuizClone);
+        startHesitationRadar();
+        showToast("🔄 Generated a fresh Twin Clone question with the same SAT Trap DNA!");
+      } else {
+        renderActiveQuizPrompt(baseQ);
+        startHesitationRadar();
+        showToast("🔄 Reset question for fresh 15-second ⭐⭐⭐ speed run!");
+      }
+    }
+
+    function setWatchStep(stepIdx) {
+      currentWatchStep = stepIdx;
+      const s = strategyLessons[currentLessonIdx];
+      const frame = s.visualFrames[stepIdx];
+      document.querySelectorAll('.watch-step-btn').forEach((btn, i) => {
+        if (i === stepIdx) {
+          btn.classList.add('active');
+          btn.classList.remove('bg-[var(--background)]');
+        } else {
+          btn.classList.remove('active');
+          btn.classList.add('bg-[var(--background)]');
+        }
+      });
+
+      const viewport = document.getElementById('watch-board-viewport');
+      viewport.innerHTML = `
+        <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-500">${frame.badge}</span>
+          <button onclick="speakTextOutLoud(${JSON.stringify(frame.voiceText)})" class="text-xs font-bold text-indigo-500 underline">🔊 Narrate Frame</button>
+        </div>
+        <div class="py-2 animate-fade-in">${frame.html}</div>
+        <div class="flex items-center justify-between pt-2 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+          <span>Step ${stepIdx + 1} of ${s.visualFrames.length}</span>
+          <button onclick="setWatchStep(${(stepIdx + 1) % s.visualFrames.length})" class="font-bold text-indigo-500">Next Frame →</button>
+        </div>
+      `;
+    }
+
+    function playAnimatedWalkthrough() {
+      const s = strategyLessons[currentLessonIdx];
+      setWatchStep(0);
+      speakTextOutLoud(s.visualFrames[0].voiceText);
+      awardGamificationReward(25, 10, "Watched Strategy Lesson");
+    }
+
+    function checkLwwPractice(letter) {
+      if (hesitationInterval) clearInterval(hesitationInterval);
+      const solvedSecs = (hesitationTenths / 10).toFixed(1);
+      const isFast = postDanceRecoveryActive || iceFreezeSecondsLeft > 0 || doubleRushActiveOnCurrentQ || hesitationTenths <= 150;
+      const starsEarned = isFast ? 3 : 2;
+
+      const bank = lessonQuizBank[currentLessonIdx] || [];
+      const qObj = activeQuizClone || bank[currentQuizQuestionIdx];
+      if (!qObj) return;
+      const chosen = qObj.choices.find(c => c.letter === letter);
+      if (!chosen) return;
+
+      const quizCard = document.getElementById('lesson-quiz-card');
+      const fb = document.getElementById('lww-practice-feedback');
+
+      if (chosen.correct) {
+        addisonCombo++;
+        if (quizCard) {
+          quizCard.classList.remove('candy-pop-anim', 'candy-shake-anim');
+          void quizCard.offsetWidth;
+          quizCard.classList.add('candy-pop-anim');
+        }
+        if (isFast) unlockTrophyBadge('badge-speed');
+        quizPassedMap[currentLessonIdx][currentQuizQuestionIdx] = true;
+        quizStarsMap[currentLessonIdx][currentQuizQuestionIdx] = Math.max(
+          quizStarsMap[currentLessonIdx][currentQuizQuestionIdx] || 0,
+          starsEarned
+        );
+        starChestProgress += starsEarned;
+        updateHeartsAndChestUI();
+
+        const allThreePassed = quizPassedMap[currentLessonIdx].every(Boolean);
+        if (allThreePassed && !masteredLessons[currentLessonIdx]) {
+          masteredLessons[currentLessonIdx] = true;
+          unlockTrophyBadge('badge-boss');
+          awardGamificationReward(200, 100, `World ${currentLessonIdx + 1} Boss Crushed!`, true, `👑 WORLD ${currentLessonIdx + 1} BOSS CRUSHED!`);
+          updateProjectedScoreProgress();
+        } else {
+          awardGamificationReward(75, 35, `Level Solved in ${solvedSecs}s (${"⭐".repeat(starsEarned)})!`);
+        }
+        doubleRushActiveOnCurrentQ = false;
+        renderLwwLessonPills();
+
+        const paceNote = isFast
+          ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-500 font-mono">⭐⭐⭐ ${solvedSecs}s (1600 Speed Lock!) • ${addisonCombo}x Combo!</span>`
+          : `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-500 font-mono">⭐⭐ ${solvedSecs}s (Try Ice Freeze ❄️ or Twin Clone for 3rd Star!)</span>`;
+
+        const nextQIdx = currentQuizQuestionIdx < 2 ? currentQuizQuestionIdx + 1 : null;
+        fb.className = "p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 text-xs font-bold animate-fade-in space-y-2";
+        fb.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span>✅ ${chosen.spokenFeedback}</span>
+            ${paceNote}
+          </div>
+          ${nextQIdx !== null
+            ? `<button onclick="selectLessonQuizQuestion(${nextQIdx})" class="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-emerald-500 text-white text-xs font-black shadow-md">🍬 Next Saga Node (Q${nextQIdx + 1} of 3) +50 💎 →</button>`
+            : `<div class="p-2.5 rounded-lg bg-emerald-500/20 text-emerald-500 font-extrabold">👑 WORLD ${currentLessonIdx + 1} CRUSHED! +10 Projected SAT Points &amp; +100 💎 Gems Unlocked!</div>`
+          }
+        `;
+      } else {
+        addisonCombo = 1;
+        addisonHearts = Math.max(1, addisonHearts - 1);
+        updateHeartsAndChestUI();
+        playVictorySound('miss', 1);
+        if (quizCard) {
+          quizCard.classList.remove('candy-pop-anim', 'candy-shake-anim');
+          void quizCard.offsetWidth;
+          quizCard.classList.add('candy-shake-anim');
+        }
+        const comboEl = document.getElementById('hud-combo-val');
+        if (comboEl) comboEl.textContent = "1x";
+        const hudBar = document.getElementById('gamification-hud-bar');
+        if (hudBar) hudBar.classList.remove('sugar-frenzy-glow');
+
+        fb.className = "p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-500 text-xs font-bold animate-fade-in space-y-2";
+        fb.innerHTML = `
+          <div>💔 Trap Triggered (-1 Heart): ${chosen.spokenFeedback}</div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button onclick="refillHeartsWithClone()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 text-white text-xs font-black shadow-sm">
+              ❤️ Crush Instant Twin Clone to Refill All 5 Hearts (+50 XP)
+            </button>
+          </div>
+        `;
+      }
+      fb.classList.remove('hidden');
+    }
+
+    function updateProjectedScoreProgress() {
+      const masteredCount = Object.values(masteredLessons).filter(Boolean).length;
+      const newComposite = Math.min(1600, 1570 + masteredCount * 10);
+      const newRW = Math.min(800, 780 + Math.min(2, masteredCount) * 10);
+      const newMath = Math.min(800, 790 + (masteredCount >= 3 ? 10 : 0));
+
+      const compEl = document.getElementById('stat-projected');
+      const rwEl = document.getElementById('stat-rw');
+      const mathEl = document.getElementById('stat-math');
+      const ringEl = document.getElementById('score-ring-circle');
+      const labelEl = document.getElementById('mastery-count-label');
+      const digestEl = document.getElementById('digest-score-val');
+
+      if (compEl) compEl.textContent = String(newComposite);
+      if (rwEl) rwEl.textContent = String(newRW);
+      if (mathEl) mathEl.textContent = String(newMath);
+      if (digestEl) digestEl.textContent = `${newComposite} / 1600`;
+      if (ringEl) {
+        const pct = newComposite / 1600;
+        const offset = 207.3 * (1 - pct);
+        ringEl.setAttribute('stroke-dashoffset', offset.toFixed(1));
+      }
+      if (labelEl) {
+        const remaining = 1600 - newComposite;
+        labelEl.textContent = remaining === 0
+          ? "🏆 1600/1600 TARGET LOCKED IN! All 3 Core Quizzes Mastered!"
+          : `${masteredCount} of 3 Core Quizzes Mastered (+${remaining} pts left to 1600)`;
+      }
+      if (masteredCount >= 1) {
+        const m1 = document.getElementById('milestone-status-1580');
+        if (m1) m1.innerHTML = `<span class="text-emerald-500 font-extrabold">✅ 1580 Milestone Unlocked!</span>`;
+      }
+      if (masteredCount >= 2) {
+        const m2 = document.getElementById('milestone-status-1590');
+        if (m2) m2.innerHTML = `<span class="text-emerald-500 font-extrabold">✅ 1590 Milestone Unlocked!</span>`;
+      }
+      if (masteredCount >= 3) {
+        const m3 = document.getElementById('milestone-status-1600');
+        if (m3) m3.innerHTML = `<span class="text-emerald-500 font-extrabold">👑 1600 CLUB UNLOCKED!</span>`;
+      }
+    }
+
+    function initLwwWriteCanvas() {
+      const canvas = document.getElementById('lww-write-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+      }
+      canvas.addEventListener('pointerdown', (e) => {
+        drawing = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drawing) return;
+        const p = getPos(e);
+        ctx.strokeStyle = lwwPenColor;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      });
+      window.addEventListener('pointerup', () => { drawing = false; });
+
+      try {
+        const saved = localStorage.getItem('addison_1600_strategy_notes');
+        if (saved) document.getElementById('lww-notes-area').value = saved;
+      } catch (e) {}
+    }
+
+    function setLwwPen(color) { lwwPenColor = color; }
+
+    function clearLwwCanvas() {
+      const canvas = document.getElementById('lww-write-canvas');
+      if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function saveAddisonNotes(val) {
+      try { localStorage.setItem('addison_1600_strategy_notes', val); } catch (e) {}
+      const ind = document.getElementById('notes-save-indicator');
+      if (ind) ind.textContent = "✓ Saved to Device";
+    }
+
+    // =========================================================================
+    // TESLA 5-STAGE VOICE CO-PILOT (+ FEYNMAN TUTOR & TEST-DAY AUDIO TAPE)
+    // =========================================================================
+    function setCoachStage(stageNum) {
+      currentCoachStage = stageNum;
+      [1, 2, 3, 4, 5].forEach(n => {
+        const btn = document.getElementById('stage-btn-' + n);
+        if (!btn) return;
+        if (n === stageNum) {
+          btn.classList.add('active');
+          btn.classList.remove('bg-[var(--background)]');
+        } else {
+          btn.classList.remove('active');
+          btn.classList.add('bg-[var(--background)]');
+        }
+      });
+      renderDriveLesson();
+    }
+
+    function renderDriveLesson() {
+      const lesson = strategyLessons[currentDriveIdx];
+      document.getElementById('voice-q-tag').textContent = `${lesson.tag} • ${lesson.title}`;
+      document.getElementById('voice-time-saved').textContent = lesson.timeSaved;
+      document.getElementById('voice-coach-reply').classList.add('hidden');
+
+      const headingEl = document.getElementById('voice-stage-heading');
+      const boxEl = document.getElementById('voice-transcript-box');
+      const grid = document.getElementById('voice-choices-grid');
+
+      if (currentCoachStage === 1) {
+        headingEl.textContent = "🎓 STAGE 1: THE 1600 STRATEGY LESSON (LISTEN FIRST)";
+        boxEl.textContent = `"${lesson.stage1Teach}"`;
+        grid.innerHTML = `
+          <div class="col-span-2 sm:col-span-4 p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 text-xs flex items-center justify-between">
+            <span><strong>Core Takeaway:</strong> ${lesson.coreRule}</span>
+            <button onclick="setCoachStage(2); speakCurrentStage();" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-bold shrink-0 ml-3">Next: Guided Example →</button>
+          </div>
+        `;
+      } else if (currentCoachStage === 2) {
+        headingEl.textContent = "🧭 STAGE 2: GUIDED 1600 WALKTHROUGH";
+        boxEl.textContent = `"${lesson.stage2Model}"`;
+        grid.innerHTML = `
+          <div class="col-span-2 sm:col-span-4 p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs flex items-center justify-between">
+            <span>Ready to try a 15-second mental check using this exact strategy?</span>
+            <button onclick="setCoachStage(3); speakCurrentStage();" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold shrink-0 ml-3">Next: Voice Quiz →</button>
+          </div>
+        `;
+      } else if (currentCoachStage === 3) {
+        headingEl.textContent = "⚡ STAGE 3: 15-SECOND MENTAL LOCK-IN DRILL";
+        boxEl.textContent = `"${lesson.stage3Drill}"`;
+        grid.innerHTML = lesson.choices.map(c => `
+          <button onclick="answerDriveDrill('${c.letter}')" class="p-4 rounded-2xl bg-[var(--background)] hover:bg-indigo-500/15 border-2 border-[var(--border)] hover:border-indigo-500 text-center space-y-1 transition">
+            <div class="text-xs font-bold text-indigo-500">Option ${c.letter}</div>
+            <div class="text-sm md:text-base font-extrabold text-[var(--foreground)]">${c.label}</div>
+          </button>
+        `).join('');
+      } else if (currentCoachStage === 4) {
+        const fc = feynmanChallenges[currentDriveIdx] || feynmanChallenges[0];
+        headingEl.textContent = "🧠 STAGE 4: REVERSE-TUTOR FEYNMAN CHALLENGE (TEACH THE AI OUT LOUD)";
+        boxEl.textContent = fc.studentPrompt;
+        grid.innerHTML = fc.options.map((opt, idx) => `
+          <button onclick="answerFeynmanChallenge(${idx})" class="col-span-2 p-3.5 rounded-2xl bg-[var(--background)] hover:bg-amber-500/15 border-2 border-amber-500/40 text-left text-xs font-bold transition">
+            🎙️ ${opt.label}
+          </button>
+        `).join('');
+      } else {
+        const savedNote = (document.getElementById('lww-notes-area') && document.getElementById('lww-notes-area').value) || "Bare title before a name = ZERO commas!";
+        headingEl.textContent = "🃏 STAGE 5: SATURDAY MORNING TESTING-CENTER DRIVE AUDIO TAPE";
+        boxEl.textContent = `"Good morning Addison! You're on your way to the SAT testing center and your brain is locked in at 1600 speed. Remember your 3 non-negotiable rules today: 1) On Rhetorical Synthesis, never read the bullets first—match the goal verb in 10 seconds. 2) On Punctuation, Semicolon equals Period—cross out twins immediately, and remember your personal note: '${savedNote}'. 3) On Math Module 2, use Vieta's −b/a and Desmos regression to bank 14 minutes for the final 5 questions. You've got this!"`;
+        grid.innerHTML = `
+          <div class="col-span-2 sm:col-span-4 p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-xs flex items-center justify-between">
+            <span class="font-bold text-emerald-500">🎧 Custom 1600 Test-Morning Tape Ready (Includes Addison's Personal Scratchpad Notes!)</span>
+            <button onclick="speakCurrentStage()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-extrabold shrink-0 ml-3">🔊 Play Test-Morning Tape</button>
+          </div>
+        `;
+      }
+    }
+
+    function answerFeynmanChallenge(optIdx) {
+      const fc = feynmanChallenges[currentDriveIdx] || feynmanChallenges[0];
+      const chosen = fc.options[optIdx];
+      if (!chosen) return;
+      const replyEl = document.getElementById('voice-coach-reply');
+      replyEl.textContent = chosen.reply;
+      replyEl.classList.remove('hidden');
+      speakTextOutLoud(chosen.reply);
+      if (chosen.correct) {
+        unlockTrophyBadge('badge-feynman');
+        awardGamificationReward(150, 75, "Feynman Reverse-Tutor Mastery!", true);
+      }
+    }
+
+    function speakTextOutLoud(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast("Speech synthesis unavailable in this browser");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 1.03;
+      utter.pitch = 1.02;
+      const wf = document.getElementById('voice-waveform');
+      const lbl = document.getElementById('voice-state-label');
+      utter.onstart = () => {
+        if (wf) wf.classList.add('speaking');
+        if (lbl) lbl.textContent = "Coach Speaking...";
+      };
+      utter.onend = () => {
+        if (wf) wf.classList.remove('speaking');
+        if (lbl) lbl.textContent = "Coach Ready";
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakCurrentStage() {
+      const lesson = strategyLessons[currentDriveIdx];
+      if (currentCoachStage === 1) speakTextOutLoud(lesson.stage1Teach);
+      else if (currentCoachStage === 2) speakTextOutLoud(lesson.stage2Model);
+      else if (currentCoachStage === 3) speakTextOutLoud(lesson.stage3Drill);
+      else {
+        const txt = document.getElementById('voice-transcript-box').textContent;
+        speakTextOutLoud(txt);
+      }
+    }
+
+    function advanceToNextStageAndSpeak() {
+      if (currentCoachStage < 5) setCoachStage(currentCoachStage + 1);
+      else {
+        currentDriveIdx = (currentDriveIdx + 1) % strategyLessons.length;
+        setCoachStage(1);
+      }
+      speakCurrentStage();
+    }
+
+    function nextDriveLesson() {
+      currentDriveIdx = (currentDriveIdx + 1) % strategyLessons.length;
+      setCoachStage(1);
+    }
+
+    function answerDriveDrill(letter) {
+      const lesson = strategyLessons[currentDriveIdx];
+      const chosen = lesson.choices.find(c => c.letter === letter);
+      if (!chosen) return;
+      const replyEl = document.getElementById('voice-coach-reply');
+      replyEl.textContent = `${chosen.correct ? '✅' : '⚠️'} ${chosen.spokenFeedback}`;
+      replyEl.classList.remove('hidden');
+      speakTextOutLoud(chosen.spokenFeedback);
+      if (chosen.correct) awardGamificationReward(60, 30, "Tesla Voice Quiz Correct!");
+    }
+
+    function startVoiceAnswerRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast("Tap an Option or Next Stage directly");
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript.toUpperCase();
+        if (transcript.includes("NEXT")) advanceToNextStageAndSpeak();
+        else if (transcript.includes("OPTION A") || transcript === "A") answerDriveDrill("A");
+        else if (transcript.includes("OPTION B") || transcript === "B") answerDriveDrill("B");
+        else if (transcript.includes("OPTION C") || transcript === "C") answerDriveDrill("C");
+        else if (transcript.includes("OPTION D") || transcript === "D") answerDriveDrill("D");
+      };
+      rec.start();
+    }
+
+    function selectCommuteScenario(key, btnEl) {
+      document.querySelectorAll('.scenario-btn').forEach(b => {
+        b.classList.remove('active');
+        b.classList.add('bg-[var(--background)]');
+      });
+      if (btnEl) {
+        btnEl.classList.add('active');
+        btnEl.classList.remove('bg-[var(--background)]');
+      }
+      const smsEl = document.getElementById('sms-bubble-text');
+      const trigEl = document.getElementById('sms-trigger-badge');
+
+      if (key === 'school') {
+        trigEl.textContent = "7:15 AM School Drive";
+        smsEl.textContent = "🌅 Good morning Addison! Driving to School? Tap once for your 3-min Eyes-Free Audio Strategy Lesson ('Semicolon = Period Rule'): https://addison1600.web.app/?mode=driving";
+      } else if (key === 'dance') {
+        trigEl.textContent = "4:15 PM Dance Drive";
+        smsEl.textContent = "🩰 Hey Addison! Driving to Dance? Tap once for your 3-min Eyes-Free Audio Strategy Lesson ('Blind-to-Bullets Synthesis Hack'): https://addison1600.web.app/?mode=driving";
+      } else if (key === 'parked') {
+        trigEl.textContent = "Parked at Dance Studio";
+        smsEl.textContent = "⚡ Parked at Dance with 8 mins before rehearsal! Open Look, Watch & Write Mode for 2 quick visual Vieta drills: https://addison1600.web.app/?mode=look-watch-write";
+      } else {
+        trigEl.textContent = "7:45 PM Open Calendar Slot";
+        smsEl.textContent = "✍️ You have a 15-min open window at home! Click to open Look, Watch & Write Studio (Animated Board + Scratchpad): https://addison1600.web.app/?mode=look-watch-write";
+      }
+    }
+
+    // =========================================================================
+    // 🚀 TAB 5: 10X GENIUS LAB (SNAP-TO-CLONE • TRAP ASSASSIN • REWARD VAULT)
+    // =========================================================================
+    const snapPresets = [
+      {
+        title: "Missed Bluebook Math Mod 2 #21 • Circle Equation Radius Trap",
+        extractedTrap: "EXTRACTED TRAP DNA: Completing-the-Square Radius Trap (x² − 10x + y² + 6y = 2 → students pick r = 36 instead of √36 = 6)",
+        rule: "1600 Counter-Rule: For x² + bx + y² + dy = c, quickly add (b/2)² + (d/2)² to c, then ALWAYS take the SQUARE ROOT if asked for radius r!",
+        clones: [
+          { q: "Clone 1 (Written): x² − 8x + y² + 6y = 24. What is the radius r?", ans: "7 (since 24 + 16 + 9 = 49 → √49 = 7)" },
+          { q: "Clone 2 (Written): x² + 12x + y² − 4y = 41. What is the radius r?", ans: "9 (since 41 + 36 + 4 = 81 → √81 = 9)" },
+          { q: "Clone 3 (Queued for Tomorrow's 7:15 AM Tesla Drive): Mental Circle Center & Radius Sprint", ans: "Audio Queued ✓" }
+        ]
+      },
+      {
+        title: "Missed Bluebook R&W Mod 2 #14 • Poetry & Quantitative Evidence Trap",
+        extractedTrap: "EXTRACTED TRAP DNA: Half-True Extreme Qualifier ('completely eliminated' vs data showing 'declined by 42%')",
+        rule: "1600 Counter-Rule: Cross out any choice containing 'completely', 'always', 'never', or 'exclusively' unless the table literally shows 0% or 100%!",
+        clones: [
+          { q: "Clone 1 (Written): Table shows alpine moss grew 18% slower at high UV. Eliminate which phrase?", ans: "Eliminate 'halted all growth entirely'" },
+          { q: "Clone 2 (Written): Graph shows 2024 latency dropped from 40ms to 12ms. Which claim wins?", ans: "'significantly reduced latency, though did not eliminate it'" },
+          { q: "Clone 3 (Queued for Tomorrow's 4:15 PM Dance Drive): Extreme-Word Audio Eliminator", ans: "Audio Queued ✓" }
+        ]
+      },
+      {
+        title: "Missed Bluebook Math Mod 2 #19 • Infinite Solutions Constant k",
+        extractedTrap: "EXTRACTED TRAP DNA: Sign-Ratio Trap in ax + by = c systems with infinitely many solutions",
+        rule: "1600 Counter-Rule: Infinite solutions means the two lines are identical multiples: set (a₁/a₂) = (b₁/b₂) = (c₁/c₂) in 5 seconds!",
+        clones: [
+          { q: "Clone 1 (Written): 4x − 6y = 10 and 6x + ky = 15 have infinite solutions. What is k?", ans: "k = −9 (multiplier is 1.5×)" },
+          { q: "Clone 2 (Written): kx + 8y = 12 and 3x + 2y = 3 have infinite solutions. What is k?", ans: "k = 12 (multiplier is 4×)" },
+          { q: "Clone 3 (Queued for Tomorrow's 7:15 AM Tesla Drive): Ratio-Matching Voice Sprint", ans: "Audio Queued ✓" }
+        ]
+      }
+    ];
+
+    function runSnapToClonePreset(idx) {
+      const p = snapPresets[idx] || snapPresets[0];
+      const box = document.getElementById('snap-clone-output');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="font-extrabold text-amber-500">${p.title}</div>
+        <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 font-bold">${p.extractedTrap}</div>
+        <div class="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-500 font-bold">${p.rule}</div>
+        <div class="space-y-1.5 pt-1">
+          <div class="font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">⚡ Auto-Generated Twin Clones (Written + Tesla Audio):</div>
+          ${p.clones.map(c => `
+            <div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-between gap-2">
+              <span class="font-semibold text-[var(--foreground)]">${c.q}</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-mono font-bold shrink-0">${c.ans}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function handleSnapUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      runSnapToClonePreset(0);
+      awardGamificationReward(100, 50, `Extracted 5 Twin Clones from ${file.name}!`, true);
+    }
+
+    const assassinExplanations = [
+      "🕵️‍♀️ EXPOSED! Choice A (8) is the 'Target-Variable Trap'—solving 3x − 9 = 15 gives x = 8, and College Board bets you'll stop at x instead of plugging into 6x + 4!",
+      "🕵️‍♀️ EXPOSED! Choice B (16) is the 'Subtraction Sign-Flip Trap'—doing 3x = 15 − 9 = 6 → x = 2 → 6(2) + 4 = 16!",
+      "🕵️‍♀️ EXPOSED! Choice C (48) is the 'Partial-Step Amnesia Trap'—finding 6x = 48 correctly, but forgetting to add the final + 4!"
+    ];
+
+    function exposeAssassinTrap(idx, btnEl) {
+      if (btnEl) {
+        btnEl.className = "w-full p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-left text-xs font-bold text-rose-500 animate-fade-in";
+        btnEl.innerHTML = assassinExplanations[idx];
+      }
+      if (!exposedAssassinSet.has(idx)) {
+        exposedAssassinSet.add(idx);
+        const badge = document.getElementById('assassin-score-badge');
+        if (badge) badge.textContent = `Traps Exposed: ${exposedAssassinSet.size} / 3`;
+        if (exposedAssassinSet.size === 3) {
+          unlockTrophyBadge('badge-assassin');
+          awardGamificationReward(180, 90, "All 3 College Board Assassin Traps Exposed!", true);
+        } else {
+          awardGamificationReward(50, 25, "Exposed College Board Decoy Trap!");
+        }
+      }
+    }
+
+    function sendTestParentDigest() {
+      awardGamificationReward(40, 20, "Parent Confidence Digest Synced!");
+      showToast("📲 Sent Sunday Parent Confidence Digest SMS Preview!");
+    }
+
+    function claimVaultReward(rewardId, gemCost, title) {
+      if (addisonGems < gemCost) {
+        showToast(`🔒 Need ${gemCost - addisonGems} more 💎 Gems! Pass a Lesson Quiz or expose Assassin Traps to earn Gems fast!`);
+        return;
+      }
+      addisonGems -= gemCost;
+      const gemsEl = document.getElementById('hud-gems-val');
+      const vaultGemsEl = document.getElementById('vault-gems-balance');
+      if (gemsEl) gemsEl.textContent = String(addisonGems);
+      if (vaultGemsEl) vaultGemsEl.textContent = String(addisonGems);
+
+      const statusEl = document.getElementById('milestone-status-' + rewardId);
+      if (statusEl) {
+        statusEl.innerHTML = `<span class="text-emerald-500 font-extrabold">🎉 REDEEMED! Parent Texted for: ${title}</span>`;
+      }
+      playVictorySound('boss');
+      fireCelebrationConfetti();
+      showToast(`🎁 Redeemed '${title}'! Notification queued for Parent.`);
+    }
+
+    function runDesmosRegressionShortcut(isCorrect) {
+      const fb = document.getElementById('desmos-race-feedback');
+      if (!fb) return;
+      if (isCorrect) {
+        fb.className = "p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-500 text-xs font-bold animate-fade-in";
+        fb.textContent = "⚡ 1600 SPEED! Desmos instantly outputs a = 2, b = 3, c = 1, and typing f(5) gives 66 in 8.4 seconds (saving 86 seconds for Module 2)!";
+        awardGamificationReward(80, 40, "10-Second Desmos Regression Win!");
+      } else {
+        fb.className = "p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-500 text-xs font-bold animate-fade-in";
+        fb.textContent = "⚠️ Solving a 3×3 system by hand takes ~95 seconds and risks sign errors! Always use Desmos table regression y₁ ~ a x₁² + b x₁ + c.";
+      }
+      fb.classList.remove('hidden');
+    }
+
+    function toggleClutchPressureMode() {
+      clutchModeActive = !clutchModeActive;
+      const btn = document.getElementById('btn-clutch-mode');
+      const banner = document.getElementById('clutch-pressure-banner');
+      if (btn) {
+        btn.innerHTML = `<span>🏟️</span> Clutch Mode (Last 6:00 + Test Room Audio): ${clutchModeActive ? 'ON 🔥' : 'OFF'}`;
+      }
+      if (banner) {
+        banner.classList.toggle('hidden', !clutchModeActive);
+      }
+      if (clutchModeActive) {
+        clutchSecondsLeft = 360;
+        playVictorySound('success');
+        showToast("🏟️ Clutch Mode Active: 06:00 Left on Hard Module 2!");
+      }
+    }
+
+    // =========================================================================
+    // BLUEBOOK SIMULATOR & DESMOS STUDIO
+    // =========================================================================
+    const questions = [
+      {
+        id: 1,
+        section: "Section 2, Module 2: Math (Hard Upper Routing)",
+        domain: "Advanced Math • Nonlinear Systems & Discriminant",
+        trapCode: "SIGN_FLIP_DISCRIMINANT",
+        passage: `In the <em>xy</em>-plane, a parabola has the equation <code class="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-500 font-mono font-bold">y = x² − 6x + 11</code> and a line has the equation <code class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 font-mono font-bold">y = 2x + k</code>, where <em>k</em> is a constant.`,
+        stem: `If the system of equations has <strong>exactly one real solution (x, y)</strong>, what is the value of <strong>k</strong>?`,
+        choices: [
+          { letter: "A", text: "−16", isCorrect: false, trapWhy: "Trap! Subtracted 44 incorrectly in Δ = 64 − 4(11 − k)." },
+          { letter: "B", text: "−5", isCorrect: true, trapWhy: "1600 Bullseye! x² − 8x + (11 − k) = 0 has one solution when 11 − k = (−8/2)² = 16 → k = −5." },
+          { letter: "C", text: "4", isCorrect: false, trapWhy: "Target-Variable Trap! x = 4 is the x-coordinate of tangency, not k." },
+          { letter: "D", text: "5", isCorrect: false, trapWhy: "Sign-Flip Trap! Solved 20 + 4k = 0 as +5 instead of −5." }
+        ],
+        hints: [
+          "Hint 1 (Socratic Nudge): Tangent means Discriminant Δ = b² − 4ac = 0.",
+          "Hint 2 (Spot the Trap): Choice C (4) is x, not k!",
+          "Hint 3 (15-Sec 1600 Shortcut): Perfect square x² − 8x + 16 requires 11 − k = 16 → k = −5!"
+        ],
+        cloneGenerator: () => {
+          const bQuad = [4, 6, 8, 10][Math.floor(Math.random() * 4)];
+          const mLine = [2, 4][Math.floor(Math.random() * 2)];
+          const cQuad = Math.floor(Math.random() * 12) + 5;
+          const totalB = bQuad + mLine;
+          const halfB = totalB / 2;
+          const perfectC = halfB * halfB;
+          const kAns = cQuad - perfectC;
+          return {
+            passage: `<span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-500 font-bold text-xs mr-1">⚡ AI TWIN</span> In the <em>xy</em>-plane, <code class="font-mono font-bold">y = x² − ${bQuad}x + ${cQuad}</code> and <code class="font-mono font-bold">y = ${mLine}x + k</code>.`,
+            stem: `If the system has <strong>exactly one real solution (x, y)</strong>, what is the value of <strong>k</strong>?`,
+            choices: [
+              { letter: "A", text: `${kAns}`, isCorrect: true, trapWhy: `1600 Bullseye! ${cQuad} − k = (−${totalB}/2)² = ${perfectC} → k = ${kAns}.` },
+              { letter: "B", text: `${-kAns}`, isCorrect: false, trapWhy: `Sign-Flip Trap!` },
+              { letter: "C", text: `${halfB}`, isCorrect: false, trapWhy: `Target-Variable Trap! x = ${halfB} is x, not k.` },
+              { letter: "D", text: `${cQuad + perfectC}`, isCorrect: false, trapWhy: `Arithmetic Trap!` }
+            ]
+          };
+        }
+      },
+      {
+        id: 2,
+        section: "Section 1, Module 2: Reading & Writing (Hard Upper Routing)",
+        domain: "Standard English Conventions • Restrictive Appositives",
+        trapCode: "PUNCTUATION_RESTRICTIVE_TRAP",
+        passage: `In a 2025 paleoclimatology study, researchers analyzed oxygen-isotope ratios preserved in stalagmites from Borneo; their findings confirmed the hypothesis first proposed by ______ that tropical Pacific temperatures experienced prolonged quiescent phases.`,
+        stem: `Which choice completes the text so that it conforms to the conventions of Standard English?`,
+        choices: [
+          { letter: "A", text: "paleoclimatologist, Dr. Kim Cobb,", isCorrect: false, trapWhy: "Pair-of-Commas Trap! No 'the' before paleoclimatologist means the name cannot be removed." },
+          { letter: "B", text: "paleoclimatologist Dr. Kim Cobb", isCorrect: true, trapWhy: "1600 Bullseye! Bare title + proper name = ZERO commas." },
+          { letter: "C", text: "paleoclimatologist, Dr. Kim Cobb", isCorrect: false, trapWhy: "Single-comma trap!" },
+          { letter: "D", text: "paleoclimatologist Dr. Kim Cobb,", isCorrect: false, trapWhy: "Separates noun from restrictive 'that' clause." }
+        ],
+        hints: [
+          "Hint 1: Is there 'the' or 'a' before 'paleoclimatologist'?",
+          "Hint 2: Delete the name in Choice A and read the sentence.",
+          "Hint 3: Bare Title + Name = ZERO commas!"
+        ],
+        cloneGenerator: () => questions[1]
+      }
+    ];
+
+    let currentIdx = 0;
+    let selectedLetter = null;
+    let eliminatedMap = {};
+    let eliminatorActive = true;
+    let secondsElapsed = 0;
+    let timerInterval = null;
+
+    function initApp() {
+      loadLwwLesson(0);
+      initLwwWriteCanvas();
+      renderDriveLesson();
+      loadQuestion(0);
+      startTimer();
+      updateDesmosGraph(-2);
+      runSnapToClonePreset(0);
+
+      // Auto-detect Tesla Center Touchscreen Browser or URL parameter (?mode=driving / ?mode=tesla-screen)
+      const ua = navigator.userAgent || '';
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('mode') === 'driving' || params.get('mode') === 'tesla-voice') {
+        setAvailabilityMode('driving');
+      } else if (params.get('mode') === 'tesla-screen' || ua.includes('Tesla') || ua.includes('QtCarBrowser')) {
+        setAvailabilityMode('tesla-screen');
+      }
+
+      // Launch automatic welcoming 1600 Skyrocket Fireworks salvo on open!
+      setTimeout(() => {
+        fireCelebrationConfetti(true);
+      }, 350);
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-text').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => banner.classList.add('hidden'), 2600);
+    }
+
+    function switchTab(tabId, btnEl) {
+      ['lww', 'tesla', 'simulator', 'desmos', 'genius'].forEach(id => {
+        const el = document.getElementById('tab-' + id);
+        if (el) el.classList.add('hidden');
+      });
+      const targetEl = document.getElementById('tab-' + tabId);
+      if (targetEl) targetEl.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-pill').forEach(b => {
+        b.classList.remove('active');
+        b.classList.add('bg-[var(--background)]');
+      });
+      if (btnEl) {
+        btnEl.classList.add('active');
+        btnEl.classList.remove('bg-[var(--background)]');
+      }
+      if (tabId === 'desmos') {
+        updateDesmosGraph(document.getElementById('slider-k').value);
+      }
+    }
+
+    function loadQuestion(idx) {
+      currentIdx = idx;
+      selectedLetter = null;
+      const q = questions[idx];
+      document.getElementById('sim-section-badge').textContent = q.section;
+      document.getElementById('sim-domain-badge').textContent = q.domain;
+      document.getElementById('q-passage-box').innerHTML = q.passage;
+      document.getElementById('q-stem-box').innerHTML = q.stem;
+      document.getElementById('hint-display').classList.add('hidden');
+      document.getElementById('feedback-box').classList.add('hidden');
+      resetQuestionTimer();
+      renderChoices();
+    }
+
+    function renderChoices() {
+      const q = questions[currentIdx];
+      if (!eliminatedMap[currentIdx]) eliminatedMap[currentIdx] = new Set();
+      const elimSet = eliminatedMap[currentIdx];
+      const container = document.getElementById('choices-container');
+      container.innerHTML = q.choices.map(c => {
+        const isElim = elimSet.has(c.letter);
+        const isSel = selectedLetter === c.letter;
+        return `
+          <div class="choice-card ${isElim ? 'eliminated' : ''} ${isSel ? 'selected' : ''} p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-3 cursor-pointer"
+               onclick="selectChoice('${c.letter}')">
+            <div class="flex items-center gap-3.5">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl border text-xs font-extrabold ${
+                isSel ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)]'
+              }">${c.letter}</span>
+              <span class="choice-text text-xs md:text-sm font-medium text-[var(--foreground)]">${c.text}</span>
+            </div>
+            ${eliminatorActive ? `
+              <button onclick="event.stopPropagation(); toggleEliminateChoice('${c.letter}')"
+                      class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-mono text-[var(--muted-foreground)]">
+                ${isElim ? 'Restore' : '<s>ABC</s>'}
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectChoice(letter) {
+      if (eliminatedMap[currentIdx] && eliminatedMap[currentIdx].has(letter)) return;
+      selectedLetter = letter;
+      renderChoices();
+    }
+
+    function toggleEliminateChoice(letter) {
+      if (!eliminatedMap[currentIdx]) eliminatedMap[currentIdx] = new Set();
+      const set = eliminatedMap[currentIdx];
+      if (set.has(letter)) set.delete(letter);
+      else {
+        set.add(letter);
+        if (selectedLetter === letter) selectedLetter = null;
+      }
+      renderChoices();
+    }
+
+    function toggleEliminatorMode() {
+      eliminatorActive = !eliminatorActive;
+      document.getElementById('btn-strike-mode').innerHTML = `<s>ABC</s> Eliminator: ${eliminatorActive ? 'ON' : 'OFF'}`;
+      renderChoices();
+    }
+
+    function revealHint(level) {
+      const q = questions[currentIdx];
+      const box = document.getElementById('hint-display');
+      box.innerHTML = `<div class="font-semibold text-[var(--foreground)]">${q.hints[level - 1]}</div>`;
+      box.classList.remove('hidden');
+    }
+
+    function checkSelectedAnswer() {
+      const q = questions[currentIdx];
+      const box = document.getElementById('feedback-box');
+      if (!selectedLetter) {
+        box.className = "rounded-2xl p-4 bg-amber-500/10 border border-amber-500/30 text-xs font-semibold text-amber-500";
+        box.innerHTML = `Select an answer choice (A–D) first!`;
+        box.classList.remove('hidden');
+        return;
+      }
+      const chosen = q.choices.find(c => c.letter === selectedLetter);
+      const correct = q.choices.find(c => c.isCorrect);
+      if (chosen.isCorrect) {
+        awardGamificationReward(100, 45, "Bluebook Module 2 Bullseye!", true);
+      }
+      box.className = chosen.isCorrect
+        ? "rounded-2xl p-4 bg-emerald-500/10 border border-emerald-500/30 space-y-2 text-xs"
+        : "rounded-2xl p-4 bg-rose-500/10 border border-rose-500/30 space-y-2 text-xs";
+      box.innerHTML = `
+        <div class="font-extrabold text-sm ${chosen.isCorrect ? 'text-emerald-500' : 'text-rose-500'}">
+          ${chosen.isCorrect ? '🎯 1600 Bullseye! (+100 XP & +45 Gems)' : `⚠️ Trap Triggered: ${q.trapCode}`}
+        </div>
+        <p class="text-[var(--foreground)]">${chosen.trapWhy}</p>
+        ${!chosen.isCorrect ? `<p class="text-[var(--muted-foreground)]"><strong>Why ${correct.letter} wins:</strong> ${correct.trapWhy}</p>` : ''}
+      `;
+      box.classList.remove('hidden');
+    }
+
+    function cloneCurrentQuestion() {
+      const q = questions[currentIdx];
+      if (!q.cloneGenerator) return;
+      const cloned = q.cloneGenerator();
+      q.passage = cloned.passage;
+      q.stem = cloned.stem;
+      q.choices = cloned.choices;
+      eliminatedMap[currentIdx] = new Set();
+      loadQuestion(currentIdx);
+      showToast("⚡ Generated mathematically verified Twin Question!");
+    }
+
+    function prevQuestion() { loadQuestion((currentIdx - 1 + questions.length) % questions.length); }
+    function nextQuestion() { loadQuestion((currentIdx + 1) % questions.length); }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+        const secs = String(secondsElapsed % 60).padStart(2, '0');
+        const el = document.getElementById('q-timer');
+        if (el) el.textContent = `${mins}:${secs}`;
+
+        if (clutchModeActive && clutchSecondsLeft > 0) {
+          clutchSecondsLeft--;
+          const cm = String(Math.floor(clutchSecondsLeft / 60)).padStart(2, '0');
+          const cs = String(clutchSecondsLeft % 60).padStart(2, '0');
+          const cLbl = document.getElementById('clutch-countdown-label');
+          if (cLbl) cLbl.textContent = `${cm}:${cs} LEFT`;
+        }
+      }, 1000);
+    }
+
+    function resetQuestionTimer() {
+      secondsElapsed = 0;
+      const el = document.getElementById('q-timer');
+      if (el) el.textContent = '00:00';
+    }
+
+    function setSliderK(val) {
+      document.getElementById('slider-k').value = val;
+      updateDesmosGraph(val);
+    }
+
+    function updateDesmosGraph(kValRaw) {
+      const k = parseFloat(kValRaw);
+      document.getElementById('k-value-label').textContent = k.toFixed(2);
+      const disc = 20 + 4 * k;
+      const statusEl = document.getElementById('desmos-status');
+      const readoutEl = document.getElementById('intersection-readout');
+
+      if (Math.abs(disc) < 0.05) {
+        readoutEl.textContent = "🎯 1 Intersection at (4, 3) — TANGENT!";
+        statusEl.innerHTML = `<div class="font-bold text-emerald-500">✅ k = −5.00 (Discriminant Δ = 0 — Exact Tangency!)</div>`;
+      } else if (disc > 0) {
+        readoutEl.textContent = `2 Intersections (Δ = ${disc.toFixed(1)} > 0)`;
+        statusEl.innerHTML = `<div class="font-bold text-indigo-500">Drag k toward -5 to merge the two intersection points!</div>`;
+      } else {
+        readoutEl.textContent = `0 Real Intersections (Δ < 0)`;
+        statusEl.innerHTML = `<div class="font-bold text-rose-500">No real solutions.</div>`;
+      }
+      drawGraphCanvas(k, disc);
+    }
+
+    function drawGraphCanvas(k, disc) {
+      const canvas = document.getElementById('desmos-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      const xMin = -1, xMax = 9, yMin = -4, yMax = 14;
+      const toPxX = (x) => ((x - xMin) / (xMax - xMin)) * w;
+      const toPxY = (y) => h - ((y - yMin) / (yMax - yMin)) * h;
+
+      ctx.strokeStyle = 'rgba(148,163,184,0.2)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx <= 8; gx++) { ctx.beginPath(); ctx.moveTo(toPxX(gx), 0); ctx.lineTo(toPxX(gx), h); ctx.stroke(); }
+      for (let gy = -2; gy <= 12; gy += 2) { ctx.beginPath(); ctx.moveTo(0, toPxY(gy)); ctx.lineTo(w, toPxY(gy)); ctx.stroke(); }
+
+      ctx.strokeStyle = '#6366f1';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let px = 0; px <= w; px += 2) {
+        const x = xMin + (px / w) * (xMax - xMin);
+        const y = x * x - 6 * x + 11;
+        if (px === 0) ctx.moveTo(px, toPxY(y));
+        else ctx.lineTo(px, toPxY(y));
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(toPxX(xMin), toPxY(2 * xMin + k));
+      ctx.lineTo(toPxX(xMax), toPxY(2 * xMax + k));
+      ctx.stroke();
+
+      if (disc >= -0.05) {
+        const safeDisc = Math.max(0, disc);
+        const roots = safeDisc < 0.05 ? [4] : [(8 - Math.sqrt(safeDisc)) / 2, (8 + Math.sqrt(safeDisc)) / 2];
+        roots.forEach(rx => {
+          const ry = 2 * rx + k;
+          ctx.fillStyle = safeDisc < 0.05 ? '#10b981' : '#f59e0b';
+          ctx.beginPath(); ctx.arc(toPxX(rx), toPxY(ry), 6, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+    }
+
+    function toggleRefModal() {
+      document.getElementById('ref-modal').classList.toggle('hidden');
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
