@@ -451,7 +451,13 @@
               <span>🖥️</span> Tesla Screen
             </button>
           </div>
-          <button onclick="document.body.classList.toggle('candy-world-light')" class="jelly-btn px-3 py-1.5 rounded-xl bg-gradient-to-b from-purple-500 to-indigo-700 text-white text-xs font-black" title="Switch Cotton-Candy Daylight vs. Starlight Night World!">
+          <button onclick="speakActiveQuestionByCurrentTab()" class="jelly-btn px-3 py-1.5 rounded-xl bg-gradient-to-b from-emerald-400 via-teal-500 to-emerald-700 text-white text-xs font-black flex items-center gap-1" title="Read the current Question & All 4 Answer Choices out loud!">
+            🔊 Read Question &amp; Choices
+          </button>
+          <button id="btn-master-sound-toggle" onclick="toggleMasterSoundAndVoice()" class="jelly-btn px-3 py-1.5 rounded-xl bg-gradient-to-b from-amber-300 via-amber-500 to-orange-600 text-slate-950 text-xs font-black flex items-center gap-1" title="Toggle Game Sound Effects & Automatic Question Voice Reader">
+            🎙️ Sound &amp; Auto-Voice: ON
+          </button>
+          <button onclick="document.body.classList.toggle('candy-world-light'); playGraphicSfx('chime');" class="jelly-btn px-3 py-1.5 rounded-xl bg-gradient-to-b from-purple-500 to-indigo-700 text-white text-xs font-black" title="Switch Cotton-Candy Daylight vs. Starlight Night World!">
             🌈 Sky Theme
           </button>
         </div>
@@ -796,13 +802,18 @@
 
             <!-- Active Quiz Question Box -->
             <div class="p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-3">
-              <div class="flex items-center justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <span id="lww-quiz-difficulty-tag" class="text-xs font-bold uppercase tracking-wider text-indigo-500">
                   ⚡ Level 1 of 3 • 700-Level Speed Recognition
                 </span>
-                <button onclick="spawnLessonQuizClone()" class="text-xs font-bold text-indigo-500 hover:underline">
-                  🔄 New Twin Question
-                </button>
+                <div class="flex items-center gap-2">
+                  <button onclick="speakActiveQuizQuestionAndChoices()" class="jelly-btn px-2.5 py-1 rounded-xl bg-gradient-to-b from-indigo-500 to-violet-700 text-white text-[11px] font-black flex items-center gap-1" title="Read this Question & All 4 Answer Choices out loud!">
+                    🔊 Read Question &amp; Choices
+                  </button>
+                  <button onclick="spawnLessonQuizClone()" class="text-xs font-bold text-indigo-500 hover:underline">
+                    🔄 New Twin Question
+                  </button>
+                </div>
               </div>
               <p id="lww-practice-prompt" class="text-xs md:text-sm font-semibold text-[var(--foreground)] leading-relaxed"></p>
               <div id="lww-practice-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
@@ -1007,6 +1018,9 @@
           </div>
           <button id="btn-strike-mode" onclick="toggleEliminatorMode()" class="px-3 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold">
             <s>ABC</s> Eliminator: ON
+          </button>
+          <button onclick="speakActiveSimQuestionAndChoices()" class="jelly-btn px-3 py-1.5 rounded-xl bg-gradient-to-b from-emerald-400 to-teal-700 text-white text-xs font-black flex items-center gap-1">
+            🔊 Read Question &amp; Choices
           </button>
           <button onclick="cloneCurrentQuestion()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold shadow-sm">
             ⚡ Clone This Trap
@@ -1728,8 +1742,8 @@
       if (currentLessonIdx !== moduleIdx) {
         loadLwwLesson(moduleIdx);
       }
-      selectLessonQuizQuestion(qIdx);
-      playVictorySound('combo', 2);
+      selectLessonQuizQuestion(qIdx, true);
+      playGraphicSfx('chime');
       const card = document.getElementById('lesson-quiz-card');
       if (card) {
         card.classList.remove('candy-pop-anim');
@@ -1800,7 +1814,11 @@
       switchTab('lww', document.getElementById('nav-tab-lww'));
       const card = document.getElementById('lesson-quiz-card');
       if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      showToast(`🍬 World ${currentLessonIdx + 1} Crush Quiz Ready — Collect ⭐⭐⭐ Stars!`);
+      playGraphicSfx('chime');
+      if (autoVoiceReadActive) {
+        speakActiveQuizQuestionAndChoices();
+      }
+      showToast(`🍬 World ${currentLessonIdx + 1} Crush Quiz Ready — Listening to Question & Choices!`);
     }
 
     // =========================================================================
@@ -1847,20 +1865,232 @@
     ];
 
     // =========================================================================
-    // 🎆 FULL-SCREEN 60FPS PYROTECHNIC FIREWORKS, SHOCKWAVES & AUDIO ENGINE
+    // 🎆 FULL-SCREEN 60FPS PYROTECHNIC FIREWORKS, SHOCKWAVES & GRAPHIC AUDIO ENGINE
     // =========================================================================
     let fwRockets = [];
     let fwSparks = [];
     let fwShockwaves = [];
     let fwTexts = [];
     let fwAnimRunning = false;
+    let masterSoundEnabled = true;
+    let autoVoiceReadActive = true;
+    let sharedAudioCtx = null;
+    let sharedMasterOut = null;
+    let firstAudioGestureUnlocked = false;
     window.__lastClickX = window.innerWidth * 0.5;
     window.__lastClickY = window.innerHeight * 0.45;
+
+    function getSharedAudioCtx() {
+      if (!masterSoundEnabled) return null;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx) {
+          sharedAudioCtx = new AudioCtx();
+          const comp = sharedAudioCtx.createDynamicsCompressor();
+          comp.threshold.setValueAtTime(-16, sharedAudioCtx.currentTime);
+          comp.knee.setValueAtTime(18, sharedAudioCtx.currentTime);
+          comp.ratio.setValueAtTime(6, sharedAudioCtx.currentTime);
+          comp.attack.setValueAtTime(0.003, sharedAudioCtx.currentTime);
+          comp.release.setValueAtTime(0.18, sharedAudioCtx.currentTime);
+          const masterGain = sharedAudioCtx.createGain();
+          masterGain.gain.setValueAtTime(0.85, sharedAudioCtx.currentTime);
+          comp.connect(masterGain);
+          masterGain.connect(sharedAudioCtx.destination);
+          sharedMasterOut = comp;
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume();
+        }
+        return sharedAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getAudioOut(ctx) {
+      return sharedMasterOut || (ctx && ctx.destination);
+    }
+
+    function toggleMasterSoundAndVoice() {
+      if (!masterSoundEnabled || !autoVoiceReadActive) {
+        masterSoundEnabled = true;
+        autoVoiceReadActive = true;
+      } else {
+        masterSoundEnabled = false;
+        autoVoiceReadActive = false;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+      const btn = document.getElementById('btn-master-sound-toggle');
+      if (btn) {
+        btn.innerHTML = masterSoundEnabled
+          ? '🎙️ Sound &amp; Auto-Voice: ON'
+          : '🔇 Sound &amp; Auto-Voice: OFF';
+      }
+      if (masterSoundEnabled) {
+        playVictorySound('success', 2);
+        speakActiveQuestionByCurrentTab();
+        showToast("🔊 Game Audio & Automatic Question Reader ON!");
+      } else {
+        showToast("🔇 Audio & Voice Muted — Tap again anytime to unmute");
+      }
+    }
+
+    // Play tactile Candy Crush sound effects matched to every UI graphic
+    function playGraphicSfx(type = 'pop') {
+      try {
+        const ctx = getSharedAudioCtx();
+        if (!ctx) return;
+        const out = getAudioOut(ctx);
+        const now = ctx.currentTime;
+
+        if (type === 'pop') {
+          // Glossy 3D Jelly Button Bubble Pop
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(790, now + 0.065);
+          g.gain.setValueAtTime(0.28, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+          osc.connect(g);
+          g.connect(out);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'chime') {
+          // Magical Candy Kingdom Shimmer Chime
+          [783.99, 1046.5, 1318.5, 1567.98].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.045);
+            g.gain.setValueAtTime(0.26, now + i * 0.045);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.24);
+            osc.connect(g);
+            g.connect(out);
+            osc.start(now + i * 0.045);
+            osc.stop(now + i * 0.045 + 0.25);
+          });
+        } else if (type === 'tick') {
+          // Prize Wheel Peg Click
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1150, now);
+          osc.frequency.exponentialRampToValueAtTime(360, now + 0.032);
+          g.gain.setValueAtTime(0.32, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+          osc.connect(g);
+          g.connect(out);
+          osc.start(now);
+          osc.stop(now + 0.04);
+        } else if (type === 'hammer') {
+          // Heavy Lollipop Hammer Anvil Impact + Sugar Shatter Crunch
+          const thud = ctx.createOscillator();
+          const tg = ctx.createGain();
+          thud.type = 'sawtooth';
+          thud.frequency.setValueAtTime(210, now);
+          thud.frequency.exponentialRampToValueAtTime(42, now + 0.22);
+          tg.gain.setValueAtTime(0.48, now);
+          tg.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          thud.connect(tg);
+          tg.connect(out);
+          thud.start(now);
+          thud.stop(now + 0.25);
+          [987.77, 1318.5, 1760].forEach((f, i) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'square';
+            o.frequency.setValueAtTime(f, now + 0.04 + i * 0.035);
+            g.gain.setValueAtTime(0.18, now + 0.04 + i * 0.035);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            o.connect(g);
+            g.connect(out);
+            o.start(now + 0.04 + i * 0.035);
+            o.stop(now + 0.23);
+          });
+        } else if (type === 'freeze') {
+          // Sparkling Icy Crystal Arpeggio + Frost Shimmer
+          [1046.5, 1318.5, 1567.98, 1975.53, 2093.0].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.055);
+            g.gain.setValueAtTime(0.30, now + i * 0.055);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.35);
+            osc.connect(g);
+            g.connect(out);
+            osc.start(now + i * 0.055);
+            osc.stop(now + i * 0.055 + 0.36);
+          });
+        } else if (type === 'bomb') {
+          // 50/50 Color Bomb Laser Plasma Sweep + Dual Detonation
+          const sweep = ctx.createOscillator();
+          const sg = ctx.createGain();
+          sweep.type = 'sawtooth';
+          sweep.frequency.setValueAtTime(1250, now);
+          sweep.frequency.exponentialRampToValueAtTime(75, now + 0.28);
+          sg.gain.setValueAtTime(0.38, now);
+          sg.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+          sweep.connect(sg);
+          sg.connect(out);
+          sweep.start(now);
+          sweep.stop(now + 0.31);
+          playFireworkBoomAndCrackle(true);
+        } else if (type === 'rush' || type === 'chest') {
+          // Golden Star Chest / 2x Sugar Rush Fanfare
+          [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093.0].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.055);
+            g.gain.setValueAtTime(0.34, now + i * 0.055);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.32);
+            osc.connect(g);
+            g.connect(out);
+            osc.start(now + i * 0.055);
+            osc.stop(now + i * 0.055 + 0.33);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function playFireworkRocketWhistle() {
+      try {
+        const ctx = getSharedAudioCtx();
+        if (!ctx) return;
+        const out = getAudioOut(ctx);
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        const startF = 440 + Math.random() * 140;
+        const endF = 1480 + Math.random() * 380;
+        osc.frequency.setValueAtTime(startF, now);
+        osc.frequency.exponentialRampToValueAtTime(endF, now + 0.32);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        osc.connect(g);
+        g.connect(out);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } catch (e) {}
+    }
 
     window.addEventListener('pointerdown', (e) => {
       if (e && typeof e.clientX === 'number') {
         window.__lastClickX = e.clientX;
         window.__lastClickY = e.clientY;
+      }
+      // Unlock Web Audio + Speech Synthesis on very first tap anywhere
+      const ctx = getSharedAudioCtx();
+      if (!firstAudioGestureUnlocked && ctx) {
+        firstAudioGestureUnlocked = true;
+        playGraphicSfx('chime');
+      }
+      // Play tactile jelly bubble pop when tapping any interactive button or card
+      if (e && e.target && e.target.closest && e.target.closest('button, .saga-node, .choice-card')) {
+        playGraphicSfx('pop');
       }
     });
 
@@ -1874,67 +2104,105 @@
 
     function playFireworkBoomAndCrackle(isGrandFinale = false) {
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
+        const ctx = getSharedAudioCtx();
+        if (!ctx) return;
+        const out = getAudioOut(ctx);
+        const now = ctx.currentTime;
 
-        // 1. Deep Pyrotechnic Mortar Thump
+        // 1. Deep Sub-Bass Pyrotechnic Mortar Thump (Synced to Shockwave Ring)
         const boomOsc = ctx.createOscillator();
         const boomGain = ctx.createGain();
         boomOsc.type = 'sine';
-        boomOsc.frequency.setValueAtTime(145, ctx.currentTime);
-        boomOsc.frequency.exponentialRampToValueAtTime(32, ctx.currentTime + 0.32);
-        boomGain.gain.setValueAtTime(isGrandFinale ? 0.16 : 0.11, ctx.currentTime);
-        boomGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.34);
+        boomOsc.frequency.setValueAtTime(165, now);
+        boomOsc.frequency.exponentialRampToValueAtTime(28, now + 0.38);
+        boomGain.gain.setValueAtTime(isGrandFinale ? 0.58 : 0.44, now);
+        boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.40);
         boomOsc.connect(boomGain);
-        boomGain.connect(ctx.destination);
-        boomOsc.start(ctx.currentTime);
-        boomOsc.stop(ctx.currentTime + 0.35);
+        boomGain.connect(out);
+        boomOsc.start(now);
+        boomOsc.stop(now + 0.41);
 
-        // 2. White-Noise Sparkle Crackle Burst
-        const bufferSize = ctx.sampleRate * 0.28;
+        // 2. Crisp Mid-Punch Detonation Snap
+        const snapOsc = ctx.createOscillator();
+        const snapGain = ctx.createGain();
+        snapOsc.type = 'triangle';
+        snapOsc.frequency.setValueAtTime(320, now);
+        snapOsc.frequency.exponentialRampToValueAtTime(55, now + 0.14);
+        snapGain.gain.setValueAtTime(0.34, now);
+        snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        snapOsc.connect(snapGain);
+        snapGain.connect(out);
+        snapOsc.start(now);
+        snapOsc.stop(now + 0.16);
+
+        // 3. White-Noise Sparkle Crackle Burst (Synced to 64–95 Twinkling Sparks)
+        const bufferSize = Math.floor(ctx.sampleRate * 0.36);
         const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
         const output = noiseBuffer.getChannelData(0);
         for (let i = 0; i < bufferSize; i++) {
-          output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.09));
+          const env = Math.exp(-i / (ctx.sampleRate * 0.11));
+          const crackleSpike = Math.random() > 0.82 ? 1.8 : 0.65;
+          output[i] = (Math.random() * 2 - 1) * env * crackleSpike;
         }
         const whiteNoise = ctx.createBufferSource();
         whiteNoise.buffer = noiseBuffer;
         const filter = ctx.createBiquadFilter();
         filter.type = 'bandpass';
-        filter.frequency.value = 2400;
+        filter.frequency.value = 2600;
+        filter.Q.value = 1.2;
         const noiseGain = ctx.createGain();
-        noiseGain.gain.setValueAtTime(0.08, ctx.currentTime + 0.04);
-        noiseGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+        noiseGain.gain.setValueAtTime(isGrandFinale ? 0.38 : 0.28, now + 0.03);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.37);
         whiteNoise.connect(filter);
         filter.connect(noiseGain);
-        noiseGain.connect(ctx.destination);
-        whiteNoise.start(ctx.currentTime + 0.04);
+        noiseGain.connect(out);
+        whiteNoise.start(now + 0.03);
+
+        // 4. Shimmering Star Fountain Chime (Synced to Floating ⭐💎👑 Icons)
+        [1567.98, 2093.0].forEach((freq, idx) => {
+          const starOsc = ctx.createOscillator();
+          const starGain = ctx.createGain();
+          starOsc.type = 'sine';
+          starOsc.frequency.setValueAtTime(freq, now + 0.08 + idx * 0.06);
+          starGain.gain.setValueAtTime(0.16, now + 0.08 + idx * 0.06);
+          starGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32 + idx * 0.06);
+          starOsc.connect(starGain);
+          starGain.connect(out);
+          starOsc.start(now + 0.08 + idx * 0.06);
+          starOsc.stop(now + 0.34 + idx * 0.06);
+        });
       } catch (e) {}
     }
 
     function playVictorySound(type = 'success', comboStep = 1) {
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
+        const ctx = getSharedAudioCtx();
+        if (!ctx) return;
+        const out = getAudioOut(ctx);
+        const now = ctx.currentTime;
         const pitchMult = Math.min(1.5, 1 + (Math.max(1, comboStep) - 1) * 0.08);
-        let baseNotes = [587.33, 880, 1174.66];
-        if (type === 'boss') baseNotes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
-        else if (type === 'hammer') baseNotes = [330, 493.88, 783.99];
-        else if (type === 'miss') baseNotes = [311.13, 277.18];
+        let baseNotes = [523.25, 659.25, 783.99, 1046.5];
+        if (type === 'boss') baseNotes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093.0];
+        else if (type === 'hammer') baseNotes = [330, 493.88, 783.99, 1174.66];
+        else if (type === 'combo') baseNotes = [587.33, 739.99, 880, 1174.66];
+        else if (type === 'miss') baseNotes = [329.63, 293.66, 246.94];
 
         baseNotes.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = type === 'miss' ? 'sawtooth' : 'triangle';
-          osc.frequency.value = freq * (type === 'miss' ? 1 : pitchMult);
-          gain.gain.setValueAtTime(0.09, ctx.currentTime + idx * 0.065);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.065 + 0.26);
+          const stepDelay = type === 'miss' ? idx * 0.12 : idx * 0.06;
+          const noteDur = type === 'miss' ? 0.24 : 0.32;
+          osc.frequency.setValueAtTime(freq * (type === 'miss' ? 1 : pitchMult), now + stepDelay);
+          if (type === 'miss' && idx === baseNotes.length - 1) {
+            osc.frequency.exponentialRampToValueAtTime(175, now + stepDelay + noteDur);
+          }
+          gain.gain.setValueAtTime(type === 'miss' ? 0.34 : 0.32, now + stepDelay);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + stepDelay + noteDur);
           osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + idx * 0.065);
-          osc.stop(ctx.currentTime + idx * 0.065 + 0.27);
+          gain.connect(out);
+          osc.start(now + stepDelay);
+          osc.stop(now + stepDelay + noteDur + 0.02);
         });
         if (type !== 'miss') {
           playFireworkBoomAndCrackle(type === 'boss');
@@ -1953,6 +2221,7 @@
     }
 
     function explodeFireworkShell(x, y, palette, pattern = 'chrysanthemum') {
+      playFireworkBoomAndCrackle(pattern === 'boss');
       fwShockwaves.push({
         x,
         y,
@@ -2004,6 +2273,7 @@
 
     function launchFireworkRocket(startX, targetX, targetY, palette, pattern = 'chrysanthemum') {
       resizeFireworksCanvas();
+      playFireworkRocketWhistle();
       const h = window.innerHeight || 800;
       const sx = startX ?? (window.innerWidth * (0.18 + Math.random() * 0.64));
       const tx = targetX ?? (window.innerWidth * (0.18 + Math.random() * 0.64));
@@ -2208,6 +2478,7 @@
       playVictorySound('boss', 5);
       fireCelebrationConfetti(true);
       showCandyCallout(5, 500, 100, 3, "🎆 1600 GRAND FINALE SHOW! 🎆");
+      speakTextOutLoud("1600 Grand Finale Fireworks Show! Keep crushing those S A T traps, Addison!");
       showToast("🎆 Launching 7-Rocket 1600 Grand Finale Fireworks Show!");
     }
 
@@ -2273,16 +2544,21 @@
       if (!disc || !readout) return;
 
       const prizes = [
-        { label: "🔨 +2 Lollipop Trap Hammers & +80 💎 Gems!", hammer: 2, freeze: 0, bomb: 0, double: 0, gems: 80 },
-        { label: "❄️ +2 Time Freeze Ice Bombs & +90 💎 Gems!", hammer: 0, freeze: 2, bomb: 0, double: 0, gems: 90 },
-        { label: "💣 +2 Color-Bomb 50/50 Zappers & +100 💎 Gems!", hammer: 0, freeze: 0, bomb: 2, double: 0, gems: 100 },
-        { label: "🌟 JACKPOT! +1 of EVERY Booster & +150 💎 Gems!", hammer: 1, freeze: 1, bomb: 1, double: 1, gems: 150 }
+        { label: "🔨 +2 Lollipop Trap Hammers & +80 💎 Gems!", spoken: "Jackpot! You won 2 Lollipop Trap Hammers and 80 Gems!", hammer: 2, freeze: 0, bomb: 0, double: 0, gems: 80 },
+        { label: "❄️ +2 Time Freeze Ice Bombs & +90 💎 Gems!", spoken: "Awesome spin! You won 2 Time Freeze Ice Bombs and 90 Gems!", hammer: 0, freeze: 2, bomb: 0, double: 0, gems: 90 },
+        { label: "💣 +2 Color-Bomb 50/50 Zappers & +100 💎 Gems!", spoken: "Sugar Crush! You won 2 Color Bomb 50 50 Zappers and 100 Gems!", hammer: 0, freeze: 0, bomb: 2, double: 0, gems: 100 },
+        { label: "🌟 JACKPOT! +1 of EVERY Booster & +150 💎 Gems!", spoken: "Divine 1600 Jackpot! You won 1 of every Candy Booster plus 150 Gems!", hammer: 1, freeze: 1, bomb: 1, double: 1, gems: 150 }
       ];
       const pick = prizes[Math.floor(Math.random() * prizes.length)];
       wheelRotationDeg += 1080 + Math.floor(Math.random() * 360);
       disc.style.transform = `rotate(${wheelRotationDeg}deg)`;
       readout.textContent = "🎰 Spinning the 1600 Wheel...";
-      playVictorySound('combo', 2);
+
+      // Realistic prize-wheel peg clicks synchronized with the 2.4s decelerating wheel graphic
+      const pegTimes = [0, 90, 180, 280, 390, 510, 640, 780, 940, 1120, 1320, 1550, 1810, 2100, 2360];
+      pegTimes.forEach(ms => {
+        setTimeout(() => playGraphicSfx('tick'), ms);
+      });
 
       setTimeout(() => {
         candyBoosters.hammer += pick.hammer;
@@ -2291,7 +2567,9 @@
         candyBoosters.double += pick.double;
         updateHeartsAndChestUI();
         readout.textContent = `🎉 WON: ${pick.label}`;
+        playGraphicSfx('chest');
         awardGamificationReward(120, pick.gems, pick.label, true, "🎰 WHEEL JACKPOT!");
+        speakTextOutLoud(pick.spoken);
       }, 2400);
     }
 
@@ -2317,19 +2595,21 @@
         const target = wrongChoices[0];
         smashedLettersOnCurrentQ.add(target.letter);
         renderActiveQuizPrompt(qObj);
-        playVictorySound('hammer', 3);
+        playGraphicSfx('hammer');
         fireCelebrationConfetti(false);
         if (statusEl) statusEl.textContent = `🔨 Smashed Trap Option ${target.letter}!`;
         showCandyCallout(2, 40, 15, 3, `🔨 TRAP ${target.letter} SMASHED!`);
+        speakTextOutLoud(`Lollipop Hammer smashed Trap Option ${target.letter}!`);
       } else if (type === 'freeze') {
         candyBoosters.freeze--;
         iceFreezeSecondsLeft = 10;
         hesitationTenths = 0;
         updateHesitationRadarUI();
-        playVictorySound('combo', 3);
+        playGraphicSfx('freeze');
         fireCelebrationConfetti(false);
         if (statusEl) statusEl.textContent = "❄️ Timer Frozen for 10s (⭐⭐⭐ Guaranteed!)";
         showCandyCallout(3, 40, 15, 3, "❄️ TIME FREEZE! ⭐⭐⭐ LOCK!");
+        speakTextOutLoud("Ice Freeze activated! Timer frozen for 10 seconds. 3 stars locked in!");
       } else if (type === 'bomb') {
         const wrongChoices = qObj.choices.filter(c => !c.correct && !smashedLettersOnCurrentQ.has(c.letter));
         if (wrongChoices.length === 0) {
@@ -2337,19 +2617,22 @@
           return;
         }
         candyBoosters.bomb--;
-        wrongChoices.slice(0, 2).forEach(w => smashedLettersOnCurrentQ.add(w.letter));
+        const zapped = wrongChoices.slice(0, 2);
+        zapped.forEach(w => smashedLettersOnCurrentQ.add(w.letter));
         renderActiveQuizPrompt(qObj);
-        playVictorySound('boss', 4);
+        playGraphicSfx('bomb');
         fireCelebrationConfetti(true);
         if (statusEl) statusEl.textContent = "💣 50/50 Color Bomb Zapped 2 Traps!";
         showCandyCallout(4, 60, 25, 3, "💣 COLOR BOMB! 2 TRAPS ZAPPED!");
+        speakTextOutLoud(`50 50 Color Bomb zapped Trap Options ${zapped.map(z => z.letter).join(' and ')}!`);
       } else if (type === 'double') {
         candyBoosters.double--;
         doubleRushActiveOnCurrentQ = true;
-        playVictorySound('boss', 5);
+        playGraphicSfx('rush');
         fireCelebrationConfetti(true);
         if (statusEl) statusEl.textContent = "🌟 2X SUGAR RUSH ACTIVE!";
         showCandyCallout(5, 80, 40, 3, "🌟 2X SUGAR RUSH ACTIVE!");
+        speakTextOutLoud("Double Sugar Rush active! Double X P and double Gems on this question!");
       }
       updateHeartsAndChestUI();
     }
@@ -2491,7 +2774,7 @@
       selectLessonQuizQuestion(0);
     }
 
-    function selectLessonQuizQuestion(qIdx) {
+    function selectLessonQuizQuestion(qIdx, shouldSpeak = false) {
       currentQuizQuestionIdx = qIdx;
       activeQuizClone = null;
       smashedLettersOnCurrentQ = new Set();
@@ -2525,6 +2808,9 @@
       renderCandySagaMap();
       renderActiveQuizPrompt(q);
       startHesitationRadar();
+      if ((shouldSpeak || firstAudioGestureUnlocked) && autoVoiceReadActive) {
+        speakActiveQuizQuestionAndChoices();
+      }
     }
 
     function renderActiveQuizPrompt(qObj) {
@@ -2567,6 +2853,10 @@
         startHesitationRadar();
         showToast("🔄 Reset question for fresh 15-second ⭐⭐⭐ speed run!");
       }
+      playGraphicSfx('chime');
+      if (autoVoiceReadActive) {
+        speakActiveQuizQuestionAndChoices();
+      }
     }
 
     function setWatchStep(stepIdx) {
@@ -2595,6 +2885,9 @@
           <button onclick="setWatchStep(${(stepIdx + 1) % s.visualFrames.length})" class="font-bold text-indigo-500">Next Frame →</button>
         </div>
       `;
+      if (firstAudioGestureUnlocked && autoVoiceReadActive && stepIdx > 0) {
+        speakTextOutLoud(frame.voiceText);
+      }
     }
 
     function playAnimatedWalkthrough() {
@@ -2641,8 +2934,11 @@
           unlockTrophyBadge('badge-boss');
           awardGamificationReward(200, 100, `World ${currentLessonIdx + 1} Boss Crushed!`, true, `👑 WORLD ${currentLessonIdx + 1} BOSS CRUSHED!`);
           updateProjectedScoreProgress();
+          speakTextOutLoud(`World ${currentLessonIdx + 1} Boss Crushed! Plus 10 projected S A T points unlocked! ${chosen.spokenFeedback}`);
         } else {
           awardGamificationReward(75, 35, `Level Solved in ${solvedSecs}s (${"⭐".repeat(starsEarned)})!`);
+          const calloutWords = ["Sweet!", "Tasty!", "Delicious!", "Sugar Crush!", "Divine 1600 Frenzy!"][Math.min(4, Math.max(0, addisonCombo - 1))];
+          speakTextOutLoud(`${calloutWords} ${starsEarned} Stars! ${chosen.spokenFeedback}`);
         }
         doubleRushActiveOnCurrentQ = false;
         renderLwwLessonPills();
@@ -2659,7 +2955,7 @@
             ${paceNote}
           </div>
           ${nextQIdx !== null
-            ? `<button onclick="selectLessonQuizQuestion(${nextQIdx})" class="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-emerald-500 text-white text-xs font-black shadow-md">🍬 Next Saga Node (Q${nextQIdx + 1} of 3) +50 💎 →</button>`
+            ? `<button onclick="selectLessonQuizQuestion(${nextQIdx}, true)" class="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-emerald-500 text-white text-xs font-black shadow-md">🍬 Next Saga Node (Q${nextQIdx + 1} of 3) +50 💎 →</button>`
             : `<div class="p-2.5 rounded-lg bg-emerald-500/20 text-emerald-500 font-extrabold">👑 WORLD ${currentLessonIdx + 1} CRUSHED! +10 Projected SAT Points &amp; +100 💎 Gems Unlocked!</div>`
           }
         `;
@@ -2668,6 +2964,7 @@
         addisonHearts = Math.max(1, addisonHearts - 1);
         updateHeartsAndChestUI();
         playVictorySound('miss', 1);
+        speakTextOutLoud(`Careful! Trap triggered. ${chosen.spokenFeedback}`);
         if (quizCard) {
           quizCard.classList.remove('candy-pop-anim', 'candy-shake-anim');
           void quizCard.offsetWidth;
@@ -2875,26 +3172,104 @@
       }
     }
 
+    function formatMathAndTextForSpeech(rawText) {
+      if (!rawText) return '';
+      return String(rawText)
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/______/g, ' blank ')
+        .replace(/⭐⭐⭐/g, ' 3 stars ')
+        .replace(/⭐⭐/g, ' 2 stars ')
+        .replace(/x₁²/g, ' x 1 squared ')
+        .replace(/x²/g, ' x squared ')
+        .replace(/y²/g, ' y squared ')
+        .replace(/b²/g, ' b squared ')
+        .replace(/y₁/g, ' y 1 ')
+        .replace(/x₁/g, ' x 1 ')
+        .replace(/−b\/a/g, ' negative b over a ')
+        .replace(/c\/a/g, ' c over a ')
+        .replace(/k\/3/g, ' k over 3 ')
+        .replace(/Δ/g, ' discriminant delta ')
+        .replace(/√/g, ' square root of ')
+        .replace(/−/g, ' minus ')
+        .replace(/→/g, ' gives ')
+        .replace(/≠/g, ' does not equal ')
+        .replace(/≤/g, ' under ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     function speakTextOutLoud(text) {
+      if (!masterSoundEnabled) return;
       if (!('speechSynthesis' in window)) {
         showToast("Speech synthesis unavailable in this browser");
         return;
       }
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.rate = 1.03;
-      utter.pitch = 1.02;
-      const wf = document.getElementById('voice-waveform');
-      const lbl = document.getElementById('voice-state-label');
-      utter.onstart = () => {
-        if (wf) wf.classList.add('speaking');
-        if (lbl) lbl.textContent = "Coach Speaking...";
-      };
-      utter.onend = () => {
-        if (wf) wf.classList.remove('speaking');
-        if (lbl) lbl.textContent = "Coach Ready";
-      };
-      window.speechSynthesis.speak(utter);
+      try {
+        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+        const cleaned = formatMathAndTextForSpeech(text);
+        if (!cleaned) return;
+        const utter = new SpeechSynthesisUtterance(cleaned);
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const preferredVoice = voices.find(v =>
+          /en(-|_)(US|GB)/i.test(v.lang) && /Samantha|Ava|Allison|Natural|Google US English|Karen|Siri/i.test(v.name)
+        ) || voices.find(v => /en(-|_)/i.test(v.lang));
+        if (preferredVoice) utter.voice = preferredVoice;
+        utter.rate = 1.03;
+        utter.pitch = 1.03;
+        utter.volume = 1.0;
+        const wf = document.getElementById('voice-waveform');
+        const lbl = document.getElementById('voice-state-label');
+        utter.onstart = () => {
+          if (wf) wf.classList.add('speaking');
+          if (lbl) lbl.textContent = "Coach Speaking...";
+        };
+        utter.onend = () => {
+          if (wf) wf.classList.remove('speaking');
+          if (lbl) lbl.textContent = "Coach Ready";
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function speakActiveQuizQuestionAndChoices() {
+      const bank = lessonQuizBank[currentLessonIdx] || [];
+      const qObj = activeQuizClone || bank[currentQuizQuestionIdx];
+      if (!qObj) return;
+      const globalLvl = currentLessonIdx * 3 + currentQuizQuestionIdx + 1;
+      const activeChoicesText = qObj.choices
+        .filter(c => !smashedLettersOnCurrentQ.has(c.letter))
+        .map(c => `Option ${c.letter}: ${c.label}.`)
+        .join(' ');
+      speakTextOutLoud(`Saga Level ${globalLvl}. ${qObj.prompt} ${activeChoicesText}`);
+    }
+
+    function speakActiveSimQuestionAndChoices() {
+      const q = questions[currentIdx];
+      if (!q) return;
+      const choicesText = q.choices
+        .map(c => `Option ${c.letter}: ${c.text}.`)
+        .join(' ');
+      speakTextOutLoud(`${q.section}. ${q.passage} ${q.stem} ${choicesText}`);
+    }
+
+    function speakActiveQuestionByCurrentTab() {
+      masterSoundEnabled = true;
+      const btn = document.getElementById('btn-master-sound-toggle');
+      if (btn) btn.innerHTML = '🎙️ Sound &amp; Auto-Voice: ON';
+      playGraphicSfx('chime');
+      const simTab = document.getElementById('tab-simulator');
+      const teslaTab = document.getElementById('tab-tesla');
+      if (simTab && !simTab.classList.contains('hidden')) {
+        speakActiveSimQuestionAndChoices();
+      } else if (teslaTab && !teslaTab.classList.contains('hidden')) {
+        speakCurrentStage();
+      } else {
+        speakActiveQuizQuestionAndChoices();
+      }
+      showToast("🔊 Reading active question and all 4 answer choices aloud!");
     }
 
     function speakCurrentStage() {
@@ -3054,6 +3429,7 @@
         btnEl.className = "w-full p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-left text-xs font-bold text-rose-500 animate-fade-in";
         btnEl.innerHTML = assassinExplanations[idx];
       }
+      speakTextOutLoud(assassinExplanations[idx]);
       if (!exposedAssassinSet.has(idx)) {
         exposedAssassinSet.add(idx);
         const badge = document.getElementById('assassin-score-badge');
@@ -3317,6 +3693,8 @@
       const box = document.getElementById('hint-display');
       box.innerHTML = `<div class="font-semibold text-[var(--foreground)]">${q.hints[level - 1]}</div>`;
       box.classList.remove('hidden');
+      playGraphicSfx('chime');
+      speakTextOutLoud(q.hints[level - 1]);
     }
 
     function checkSelectedAnswer() {
@@ -3332,6 +3710,10 @@
       const correct = q.choices.find(c => c.isCorrect);
       if (chosen.isCorrect) {
         awardGamificationReward(100, 45, "Bluebook Module 2 Bullseye!", true);
+        speakTextOutLoud(`1600 Bullseye! Option ${chosen.letter} is correct. ${chosen.trapWhy}`);
+      } else {
+        playVictorySound('miss', 1);
+        speakTextOutLoud(`Trap triggered on Option ${chosen.letter}. ${chosen.trapWhy} Option ${correct.letter} wins because ${correct.trapWhy}`);
       }
       box.className = chosen.isCorrect
         ? "rounded-2xl p-4 bg-emerald-500/10 border border-emerald-500/30 space-y-2 text-xs"
@@ -3355,11 +3737,21 @@
       q.choices = cloned.choices;
       eliminatedMap[currentIdx] = new Set();
       loadQuestion(currentIdx);
+      playGraphicSfx('chime');
+      if (autoVoiceReadActive) {
+        speakActiveSimQuestionAndChoices();
+      }
       showToast("⚡ Generated mathematically verified Twin Question!");
     }
 
-    function prevQuestion() { loadQuestion((currentIdx - 1 + questions.length) % questions.length); }
-    function nextQuestion() { loadQuestion((currentIdx + 1) % questions.length); }
+    function prevQuestion() {
+      loadQuestion((currentIdx - 1 + questions.length) % questions.length);
+      if (autoVoiceReadActive) speakActiveSimQuestionAndChoices();
+    }
+    function nextQuestion() {
+      loadQuestion((currentIdx + 1) % questions.length);
+      if (autoVoiceReadActive) speakActiveSimQuestionAndChoices();
+    }
 
     function startTimer() {
       if (timerInterval) clearInterval(timerInterval);
