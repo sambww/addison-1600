@@ -411,344 +411,374 @@
     </div>
   </div>
 
-  <div class="relative z-10 max-w-6xl mx-auto space-y-5">
+  <div class="relative z-10 max-w-6xl mx-auto space-y-3">
 
     <!-- ================================================================= -->
-    <!-- 🍬 TOP GAME HUD BAR (CANDY CRUSH / ROYAL MATCH / DUOLINGO STYLE)  -->
+    <!-- 🍬 ULTRA-SLIM TOP BAR (ONLY COMPACT GAME PILLS + ⚙️ SETTINGS GEAR) -->
     <!-- ================================================================= -->
-    <header class="relative overflow-hidden bg-[var(--card)] rounded-3xl p-4 md:p-6 shadow-2xl space-y-4">
-      <!-- Top Row: Game Logo + Availability Mode + World Backdrop Switcher -->
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-b from-amber-300 via-pink-500 to-purple-700 border-2 border-white flex items-center justify-center text-2xl shadow-lg">
+    <header id="gamification-hud-bar" class="relative overflow-hidden bg-[var(--card)] rounded-2xl px-3.5 py-2.5 shadow-2xl flex flex-wrap items-center justify-between gap-2">
+      <!-- Left: Compact Brand + Score + Hearts + Gems -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="switchTab('lww', document.getElementById('nav-tab-lww'))" class="flex items-center gap-2 text-left">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-b from-amber-300 via-pink-500 to-purple-700 border-2 border-white flex items-center justify-center text-lg shadow">
             🍬
           </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-xl md:text-3xl font-black tracking-tight text-white drop-shadow">
-                ADDISON <span class="bg-gradient-to-r from-amber-300 via-pink-400 to-emerald-300 bg-clip-text text-transparent">1600 CRUSH</span>
-              </h1>
-              <span id="hero-mode-badge" class="px-2.5 py-0.5 rounded-full bg-pink-500/25 border border-pink-300/50 text-pink-200 text-[11px] font-black uppercase">
-                👑 Candy Saga Mode
-              </span>
-            </div>
-            <p id="current-mode-caption" class="text-xs text-[var(--muted-foreground)] font-semibold">
-              Crush SAT Traps • Collect ⭐⭐⭐ Stars • Unlock Real Rewards on the Road to 1600!
-            </p>
-          </div>
+          <span class="text-base md:text-lg font-black tracking-tight text-white drop-shadow">
+            ADDISON <span class="bg-gradient-to-r from-amber-300 via-pink-400 to-emerald-300 bg-clip-text text-transparent">1600</span>
+          </span>
+        </button>
+
+        <!-- Compact Score Pill -->
+        <div class="flex items-center gap-1.5 bg-black/40 border border-amber-400/60 rounded-xl px-2.5 py-1">
+          <svg class="w-5 h-5 -rotate-90 shrink-0" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="10" />
+            <circle id="score-ring-circle" cx="40" cy="40" r="33" fill="none" stroke="#fbbf24" stroke-width="10"
+                    stroke-linecap="round" stroke-dasharray="207.3" stroke-dashoffset="12.4" />
+          </svg>
+          <span class="text-xs font-black text-white">👑 <span id="stat-projected">1570</span><span class="text-[10px] text-amber-300">/1600</span></span>
+          <span class="hidden sm:inline text-[10px] font-bold text-pink-200">(<span id="stat-rw">780</span>/<span id="stat-math">790</span>)</span>
         </div>
 
-        <!-- Mode Switcher (Phone/iPad vs Tesla Driving vs Tesla Screen) + Light/Dark Candy World -->
-        <div class="flex flex-wrap items-center gap-1.5">
-          <div class="inline-flex flex-wrap p-1 rounded-2xl bg-black/35 border border-white/20 gap-1">
-            <button id="global-btn-desk" onclick="setAvailabilityMode('look-watch-write')" class="mode-switch-btn active-desk px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1">
-              <span>📱</span> Play Mode
-            </button>
-            <button id="global-btn-drive" onclick="setAvailabilityMode('driving')" class="mode-switch-btn px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1 text-pink-200">
-              <span>🚗</span> Tesla Audio
-            </button>
-            <button id="global-btn-tesla-screen" onclick="setAvailabilityMode('tesla-screen')" class="mode-switch-btn px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1 text-pink-200">
-              <span>🖥️</span> Tesla Screen
-            </button>
-          </div>
-          <button onclick="speakActiveQuestionByCurrentTab()" class="jelly-btn px-3 py-1.5 rounded-xl bg-gradient-to-b from-emerald-400 via-teal-500 to-emerald-700 text-white text-xs font-black flex items-center gap-1" title="Read the current Question & All 4 Answer Choices out loud!">
-            🔊 Read Question &amp; Choices
-          </button>
-          <button id="btn-master-sound-toggle" onclick="toggleMasterSoundAndVoice()" class="jelly-btn px-3 py-1.5 rounded-xl bg-gradient-to-b from-amber-300 via-amber-500 to-orange-600 text-slate-950 text-xs font-black flex items-center gap-1" title="Toggle Game Sound Effects & Automatic Question Voice Reader">
-            🎙️ Sound &amp; Auto-Voice: ON
-          </button>
-          <button onclick="document.body.classList.toggle('candy-world-light'); playGraphicSfx('chime');" class="jelly-btn px-3 py-1.5 rounded-xl bg-gradient-to-b from-purple-500 to-indigo-700 text-white text-xs font-black" title="Switch Cotton-Candy Daylight vs. Starlight Night World!">
-            🌈 Sky Theme
-          </button>
+        <!-- Compact Hearts Pill -->
+        <button onclick="refillHeartsWithClone()" class="jelly-btn px-2.5 py-1 rounded-xl bg-gradient-to-b from-rose-500 to-red-700 text-white text-xs font-black flex items-center gap-1" title="5-Heart Shield — Tap to Refill!">
+          <span id="hud-hearts-display">❤️❤️❤️❤️❤️</span>
+          <span id="hud-hearts-count" class="font-mono text-[10px] bg-black/30 px-1 rounded">5/5</span>
+        </button>
+
+        <!-- Compact Gems & Star Chest -->
+        <button onclick="claimStarTreasureChest()" id="btn-star-chest" class="jelly-btn px-2.5 py-1 rounded-xl bg-gradient-to-b from-amber-400 to-orange-600 text-slate-950 text-xs font-black flex items-center gap-1" title="Golden Star Loot Chest">
+          <span id="star-chest-icon">🎁</span>
+          <span><span id="hud-stars-val">6</span>/9⭐</span>
+        </button>
+
+        <button onclick="switchTab('genius', document.getElementById('nav-tab-genius'))" class="jelly-btn px-2.5 py-1 rounded-xl bg-gradient-to-b from-emerald-400 to-teal-700 text-white text-xs font-black flex items-center gap-1" title="Open Gem Reward Vault">
+          <span>💎</span> <span id="hud-gems-val">350</span>
+        </button>
+
+        <div id="hud-combo-pill" class="px-2 py-1 rounded-xl bg-indigo-500/30 border border-indigo-300/50 text-indigo-200 text-xs font-black flex items-center gap-0.5">
+          <span>⚡</span><span id="hud-combo-val">1x</span>
         </div>
       </div>
 
-      <!-- Second Row: Glossy 3D Candy Crush Resource Counters (Level, Hearts, Star Chest, Gems, Combo, Score Ring) -->
-      <div id="gamification-hud-bar" class="p-3 md:px-4 rounded-2xl bg-black/30 border-2 border-pink-400/35 flex flex-wrap items-center justify-between gap-3">
-        <!-- Player Level Shield & Striped Candy XP Bar -->
-        <div class="flex items-center gap-3 min-w-[210px] flex-1">
-          <div class="jelly-btn w-12 h-12 rounded-2xl bg-gradient-to-b from-amber-300 via-amber-500 to-orange-600 text-slate-950 flex items-center justify-center text-base font-black shrink-0" id="hud-level-circle">
-            L7
-          </div>
-          <div class="space-y-1 flex-1">
-            <div class="flex items-center justify-between text-xs">
-              <span id="hud-rank-title" class="font-black text-amber-300">Level 7 • Prima Strategist</span>
-              <span id="hud-xp-text" class="font-mono font-black text-pink-300">1,450 / 2,400 XP</span>
-            </div>
-            <div class="w-full h-3.5 rounded-full bg-black/50 overflow-hidden border-2 border-white/30 p-0.5">
-              <div id="hud-xp-bar" class="h-full rounded-full candy-stripe-bar bg-gradient-to-r from-pink-500 via-amber-400 to-emerald-400 transition-all duration-300" style="width: 62%"></div>
-            </div>
-          </div>
-        </div>
+      <!-- Right: Read Question Aloud + Quick Fun + ⚙️ Settings Gear -->
+      <div class="flex items-center gap-1.5">
+        <button id="btn-back-to-main-play" onclick="switchTab('lww', document.getElementById('nav-tab-lww'))" class="hidden jelly-btn px-3 py-1.5 rounded-xl bg-gradient-to-b from-pink-500 to-rose-700 text-white text-xs font-black">
+          ← Back to Questions &amp; Graphics
+        </button>
 
-        <!-- 3D Glossy Game Resource Pills (Hearts • Star Chest • Wheel • Fireworks • Gems • Combo) -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="refillHeartsWithClone()" class="jelly-btn px-3 py-1.5 rounded-2xl bg-gradient-to-b from-rose-500 to-red-700 text-white text-xs font-black flex items-center gap-1.5" title="5-Heart Shield — Tap to Refill via Instant Twin Clone!">
-            <span id="hud-hearts-display">❤️❤️❤️❤️❤️</span>
-            <span id="hud-hearts-count" class="font-mono bg-black/30 px-1.5 py-0.5 rounded-md">5/5</span>
-          </button>
+        <button onclick="speakActiveQuestionByCurrentTab()" class="jelly-btn px-3 py-1.5 rounded-xl bg-gradient-to-b from-emerald-400 via-teal-500 to-emerald-700 text-white text-xs font-black flex items-center gap-1" title="Read Active Question & Answer Choices Aloud">
+          <span>🔊</span> Read Question
+        </button>
 
-          <button onclick="claimStarTreasureChest()" id="btn-star-chest" class="jelly-btn px-3 py-1.5 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-600 text-slate-950 text-xs font-black flex items-center gap-1.5" title="Earn 9 Stars to Crack Open the Golden Star Loot Chest!">
-            <span id="star-chest-icon" class="text-sm">🎁</span>
-            <span>Chest: <span id="hud-stars-val">6</span>/9 ⭐</span>
-          </button>
+        <button onclick="cycleVoicePersonaQuick()" id="btn-quick-voice-cycle" class="jelly-btn px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-amber-400 to-orange-600 text-slate-950 text-xs font-black flex items-center gap-1" title="Tap to Switch Female American Neural Voice (or open ⚙️ Settings for all 6 voices)">
+          <span id="quick-voice-label">🩰 Ava (US)</span>
+        </button>
 
-          <button onclick="toggleBoosterWheelModal()" class="jelly-btn px-3 py-1.5 rounded-2xl bg-gradient-to-b from-fuchsia-400 via-pink-500 to-rose-600 text-white text-xs font-black flex items-center gap-1.5">
-            <span>🎡</span> Spin Wheel
-          </button>
+        <button onclick="toggleBoosterWheelModal()" class="jelly-btn px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-fuchsia-400 via-pink-500 to-rose-600 text-white text-xs font-black" title="Spin Daily Booster Wheel">
+          🎡
+        </button>
 
-          <button onclick="triggerGrandFinaleFireworksShow()" class="jelly-btn px-3 py-1.5 rounded-2xl bg-gradient-to-b from-indigo-400 via-purple-600 to-pink-600 text-white text-xs font-black flex items-center gap-1.5" title="Launch Full-Screen 1600 Fireworks Show!">
-            <span>🎆</span> Fireworks!
-          </button>
+        <button onclick="triggerGrandFinaleFireworksShow()" class="jelly-btn px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-indigo-400 via-purple-600 to-pink-600 text-white text-xs font-black" title="Launch Full-Screen Fireworks">
+          🎆
+        </button>
 
-          <button onclick="switchTab('genius', document.getElementById('nav-tab-genius'))" class="jelly-btn px-3 py-1.5 rounded-2xl bg-gradient-to-b from-emerald-400 to-teal-700 text-white text-xs font-black flex items-center gap-1.5" title="Click to Redeem Gems in Reward Vault">
-            <span>💎</span> <span id="hud-gems-val">350</span> <span class="bg-white/25 px-1 rounded text-[10px]">+</span>
-          </button>
-
-          <div id="hud-combo-pill" class="px-3 py-1.5 rounded-2xl bg-indigo-500/30 border-2 border-indigo-300/50 text-indigo-200 text-xs font-black flex items-center gap-1">
-            <span>⚡</span> <span id="hud-combo-val">1x</span>
-          </div>
-
-          <div class="px-2.5 py-1.5 rounded-2xl bg-amber-500/25 border-2 border-amber-400/50 text-amber-300 text-xs font-black flex items-center gap-1" title="Daily Tesla & Study Streak">
-            <span>🔥</span> <span id="hud-streak-val">12</span>d
-          </div>
-        </div>
-
-        <!-- Score Crown Pill -->
-        <div class="flex items-center gap-2.5 bg-black/40 border-2 border-amber-400/60 rounded-2xl px-3.5 py-1.5">
-          <div class="relative w-11 h-11 flex items-center justify-center shrink-0">
-            <svg class="w-11 h-11 -rotate-90" viewBox="0 0 80 80">
-              <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="8" />
-              <circle id="score-ring-circle" cx="40" cy="40" r="33" fill="none" stroke="url(#scoreGrad)" stroke-width="8"
-                      stroke-linecap="round" stroke-dasharray="207.3" stroke-dashoffset="12.4" />
-              <defs>
-                <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#f472b6" />
-                  <stop offset="50%" stop-color="#fbbf24" />
-                  <stop offset="100%" stop-color="#34d399" />
-                </linearGradient>
-              </defs>
-            </svg>
-            <span class="absolute text-[11px] font-black text-amber-300">👑</span>
-          </div>
-          <div class="leading-tight">
-            <div class="text-sm font-black text-white"><span id="stat-projected">1570</span><span class="text-[10px] text-amber-300">/1600</span></div>
-            <div class="text-[10px] font-bold text-pink-200">R&amp;W <span id="stat-rw">780</span> • M <span id="stat-math">790</span></div>
-            <div id="mastery-count-label" class="text-[10px] font-extrabold text-emerald-300">3 Bosses to 1600!</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Collectible Badges + Game World Navigation Dock -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <div class="flex flex-wrap gap-2">
-          <button id="nav-tab-lww" onclick="switchTab('lww', this)" class="nav-pill active px-4 py-2 rounded-2xl border border-pink-300 text-xs font-black flex items-center gap-1.5">
-            <span>🗺️</span> 1. Candy Saga Map &amp; Play
-          </button>
-          <button id="nav-tab-simulator" onclick="switchTab('simulator', this)" class="nav-pill px-3.5 py-2 rounded-2xl border border-[var(--border)] bg-[var(--background)] text-xs font-black flex items-center gap-1.5">
-            <span>👹</span> 2. Boss Timed Arena (+Clutch)
-          </button>
-          <button id="nav-tab-tesla" onclick="switchTab('tesla', this)" class="nav-pill px-3.5 py-2 rounded-2xl border border-[var(--border)] bg-[var(--background)] text-xs font-black flex items-center gap-1.5">
-            <span>🚗</span> 3. Tesla Voice Co-Pilot
-          </button>
-          <button id="nav-tab-desmos" onclick="switchTab('desmos', this)" class="nav-pill px-3.5 py-2 rounded-2xl border border-[var(--border)] bg-[var(--background)] text-xs font-black flex items-center gap-1.5">
-            <span>📈</span> 4. Desmos 10s Power-Up
-          </button>
-          <button id="nav-tab-genius" onclick="switchTab('genius', this)" class="nav-pill px-3.5 py-2 rounded-2xl border border-amber-400 bg-amber-500/20 text-amber-300 text-xs font-black flex items-center gap-1.5">
-            <span>🎁</span> 5. Gem Vault &amp; 10x Lab
-          </button>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-          <span id="badge-speed" class="px-2 py-1 rounded-lg bg-black/30 border border-white/15 opacity-50 font-bold" title="Solve a quiz question in under 15 seconds">⚡ Speed</span>
-          <span id="badge-assassin" class="px-2 py-1 rounded-lg bg-black/30 border border-white/15 opacity-50 font-bold" title="Expose all 3 traps in Spot the Assassin">🕵️‍♀️ Assassin</span>
-          <span id="badge-feynman" class="px-2 py-1 rounded-lg bg-black/30 border border-white/15 opacity-50 font-bold" title="Complete a Reverse-Tutor Feynman Voice Challenge">🧠 Feynman</span>
-          <span id="badge-boss" class="px-2 py-1 rounded-lg bg-black/30 border border-white/15 opacity-50 font-bold" title="Master a full 3-question module quiz">👑 Boss</span>
-          <button onclick="toggleRefModal()" class="jelly-btn px-3 py-1 rounded-xl bg-gradient-to-b from-indigo-500 to-indigo-700 text-white text-xs font-black">
-            📐 Cheat Sheet
-          </button>
-        </div>
+        <button onclick="toggleSettingsGearModal()" class="jelly-btn px-3 py-1.5 rounded-xl bg-gradient-to-b from-slate-600 to-slate-800 border-2 border-white/60 text-white text-xs font-black flex items-center gap-1" title="Open Settings, Modes & Game Arenas">
+          <span>⚙️</span> <span class="hidden sm:inline">Settings</span>
+        </button>
       </div>
     </header>
 
     <!-- ================================================================= -->
-    <!-- TAB 1: ADDISON'S 1600 CRUSH SAGA MAP, LESSONS & BOOSTED QUIZZES   -->
+    <!-- ⚙️ SETTINGS GEAR MODAL (ALL SETTINGS, MODES, THEMES & ARENA TABS) -->
     <!-- ================================================================= -->
-    <section id="tab-lww" class="space-y-5 animate-fade-in">
-
-      <!-- 🗺️ CANDY-CRUSH KINGDOM SAGA WORLD MAP STAGE -->
-      <div class="bg-[var(--card)] rounded-3xl p-5 md:p-6 shadow-2xl space-y-4 relative overflow-hidden">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-b from-pink-400 to-rose-600 border-2 border-white flex items-center justify-center text-xl shadow-md">
-              🗺️
-            </div>
+    <div id="settings-gear-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+      <div class="bg-[var(--card)] border-4 border-pink-400/70 rounded-3xl max-w-2xl w-full p-5 md:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">⚙️</span>
             <div>
-              <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black uppercase tracking-wider">
-                🍓 KINGDOM MAP • 3 WORLDS • 9 SAGA LEVELS TO 1600
-              </span>
-              <h2 class="text-base md:text-xl font-black text-white mt-0.5 drop-shadow">
-                Tap Any Glossy Candy Level Node Below or Press <span class="text-amber-300">▶ PLAY NOW</span>!
-              </h2>
+              <h3 class="text-base md:text-lg font-black text-white">Game Settings, Audio, Modes &amp; Worlds</h3>
+              <p id="current-mode-caption" class="text-xs text-[var(--muted-foreground)]">
+                Customize audio, display theme, driving modes, or jump between practice arenas.
+              </p>
             </div>
           </div>
+          <div class="flex items-center gap-2">
+            <span id="hero-mode-badge" class="px-2.5 py-0.5 rounded-full bg-pink-500/25 border border-pink-300/50 text-pink-200 text-[10px] font-black uppercase">
+              👑 Candy Saga Mode
+            </span>
+            <button onclick="toggleSettingsGearModal()" class="jelly-btn px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-black">
+              ✕ Close
+            </button>
+          </div>
+        </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="jumpToLessonQuiz()" class="jelly-btn px-5 py-2.5 rounded-2xl bg-gradient-to-b from-emerald-400 via-green-500 to-emerald-700 text-white text-xs md:text-sm font-black flex items-center gap-1.5">
-              <span>▶</span> PLAY ACTIVE LEVEL NOW!
+        <!-- 1. Sound, Voice Personas & Visual Theme Controls -->
+        <div class="p-3.5 rounded-2xl bg-black/30 border border-white/15 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-black uppercase tracking-wider text-amber-300">🔊 Audio, 6 Neural Female American Voices &amp; Theme</div>
+            <span id="settings-active-voice-pill" class="px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[11px] font-black">
+              Active Neural Voice: 🩰 Ava • Prima Sister (US Female)
+            </span>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-master-sound-toggle" onclick="toggleMasterSoundAndVoice()" class="jelly-btn px-3.5 py-2 rounded-xl bg-gradient-to-b from-amber-300 via-amber-500 to-orange-600 text-slate-950 text-xs font-black flex items-center gap-1.5">
+              🎙️ Sound &amp; Auto-Voice: ON
             </button>
-            <button onclick="startGuidedLessonHere()" class="jelly-btn px-4 py-2.5 rounded-2xl bg-gradient-to-b from-amber-300 via-amber-500 to-orange-600 text-slate-950 text-xs font-black flex items-center gap-1.5">
-              <span>📖</span> Watch Strategy First
+            <button onclick="speakActiveQuestionByCurrentTab()" class="jelly-btn px-3.5 py-2 rounded-xl bg-gradient-to-b from-emerald-400 to-teal-700 text-white text-xs font-black flex items-center gap-1.5">
+              🔊 Preview Active Question Voice
             </button>
-            <button id="btn-dance-recovery" onclick="togglePostDanceRecoveryMode()" class="jelly-btn px-3.5 py-2 rounded-2xl bg-gradient-to-b from-violet-500 to-purple-800 text-white text-xs font-black flex items-center gap-1.5">
+            <button onclick="document.body.classList.toggle('candy-world-light'); playGraphicSfx('chime');" class="jelly-btn px-3.5 py-2 rounded-xl bg-gradient-to-b from-purple-500 to-indigo-700 text-white text-xs font-black">
+              🌈 Switch Sky Theme (Night / Daylight)
+            </button>
+            <button id="btn-dance-recovery" onclick="togglePostDanceRecoveryMode()" class="jelly-btn px-3.5 py-2 rounded-xl bg-gradient-to-b from-violet-500 to-purple-800 text-white text-xs font-black flex items-center gap-1.5">
               <span>🩰</span> Post-Dance Mode: OFF
             </button>
+          </div>
+
+          <!-- 6 Distinct Neural Female American Coach Voice Cards -->
+          <div class="space-y-1.5 pt-1">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-pink-200">
+              🎙️ Choose Your Neural Female American Coach Voice (Tap any voice for an instant human neural preview):
+            </div>
+            <div id="voice-persona-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <button id="voice-card-ava" onclick="selectVoicePersona('ava')" class="p-2.5 rounded-xl border-2 border-amber-400 bg-amber-500/20 text-left space-y-0.5 transition shadow">
+                <div class="text-xs font-black text-white">🩰 Ava (Neural US)</div>
+                <div class="text-[10px] text-amber-200 font-semibold">Warm Prima Sister Coach</div>
+              </button>
+              <button id="voice-card-emma" onclick="selectVoicePersona('emma')" class="p-2.5 rounded-xl border border-white/15 bg-black/30 hover:border-pink-400 text-left space-y-0.5 transition">
+                <div class="text-xs font-black text-white">👑 Emma (Neural US)</div>
+                <div class="text-[10px] text-pink-200 font-semibold">1600 Ivy League Strategist</div>
+              </button>
+              <button id="voice-card-aria" onclick="selectVoicePersona('aria')" class="p-2.5 rounded-xl border border-white/15 bg-black/30 hover:border-pink-400 text-left space-y-0.5 transition">
+                <div class="text-xs font-black text-white">⚡ Aria (Neural US)</div>
+                <div class="text-[10px] text-pink-200 font-semibold">Upbeat Hype Game Host</div>
+              </button>
+              <button id="voice-card-jenny" onclick="selectVoicePersona('jenny')" class="p-2.5 rounded-xl border border-white/15 bg-black/30 hover:border-pink-400 text-left space-y-0.5 transition">
+                <div class="text-xs font-black text-white">🍭 Jenny (Neural US)</div>
+                <div class="text-[10px] text-pink-200 font-semibold">Friendly &amp; Encouraging</div>
+              </button>
+              <button id="voice-card-michelle" onclick="selectVoicePersona('michelle')" class="p-2.5 rounded-xl border border-white/15 bg-black/30 hover:border-pink-400 text-left space-y-0.5 transition">
+                <div class="text-xs font-black text-white">🎯 Michelle (Neural US)</div>
+                <div class="text-[10px] text-pink-200 font-semibold">Poised &amp; Crystal-Clear</div>
+              </button>
+              <button id="voice-card-ana" onclick="selectVoicePersona('ana')" class="p-2.5 rounded-xl border border-white/15 bg-black/30 hover:border-pink-400 text-left space-y-0.5 transition">
+                <div class="text-xs font-black text-white">🧘‍♀️ Ana (Neural US)</div>
+                <div class="text-[10px] text-pink-200 font-semibold">Gentle Post-Dance Coach</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 🎙️ ELEVENLABS ULTRA-REALISTIC NEURAL VOICE CONNECTOR (SAVED LOCALLY + MAGIC LINK FOR ADDISON) -->
+          <div class="p-3.5 rounded-2xl bg-gradient-to-r from-indigo-950/80 via-purple-950/80 to-pink-950/80 border-2 border-amber-400/60 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-black uppercase">✨ ElevenLabs AI</span>
+                <span class="text-xs font-black text-white">Ultra-Human Neural Voices (Flash v2.5)</span>
+              </div>
+              <span id="elevenlabs-status-badge" class="px-2.5 py-0.5 rounded-full bg-white/10 text-pink-200 text-[10px] font-bold">
+                Using Built-In Neural Voice (Paste Key Below for ElevenLabs)
+              </span>
+            </div>
+            <p class="text-[11px] text-pink-100/90 leading-relaxed">
+              Want studio-grade human voices? Paste a free or starter <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener" class="text-amber-300 underline font-bold">ElevenLabs API Key</a> below. It stays 100% private in your browser and unlocks ultra-realistic human narration for all 6 Coach Personas!
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input id="elevenlabs-api-key-input" type="password" placeholder="Paste ElevenLabs API Key (sk_...)"
+                     class="sm:col-span-6 px-3 py-2 rounded-xl bg-black/50 border border-white/25 text-xs font-mono text-white focus:outline-none focus:border-amber-400" />
+              <input id="elevenlabs-custom-voice-id" type="text" placeholder="Optional: Custom Voice ID"
+                     class="sm:col-span-3 px-3 py-2 rounded-xl bg-black/50 border border-white/25 text-xs font-mono text-white focus:outline-none focus:border-amber-400" />
+              <button onclick="saveElevenLabsConfigAndTest()" class="sm:col-span-3 jelly-btn px-3 py-2 rounded-xl bg-gradient-to-b from-amber-300 via-amber-500 to-orange-600 text-slate-950 text-xs font-black">
+                ⚡ Connect &amp; Test
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px]">
+              <button onclick="copyMagicElevenLabsLinkForAddison()" class="text-emerald-300 hover:underline font-extrabold flex items-center gap-1">
+                📲 Copy Private Magic Link with This Voice Key for Addison's iPhone &amp; Tesla
+              </button>
+              <button onclick="clearElevenLabsConfig()" class="text-rose-300 hover:underline font-bold">
+                Clear Key
+              </button>
+            </div>
+          </div>
+
+          <!-- Custom System Voice Dropdown + Voice Speed Slider -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-1 items-center">
+            <div class="sm:col-span-7 space-y-1">
+              <label for="custom-system-voice-select" class="text-[11px] font-bold text-pink-200 block">
+                🎧 Or Pick Any Specific Device Voice Installed on Your Mac / iPhone / Tesla:
+              </label>
+              <select id="custom-system-voice-select" onchange="selectCustomSystemVoice(this.value)"
+                      class="w-full px-3 py-1.5 rounded-xl bg-black/50 border border-white/25 text-xs font-bold text-white">
+                <option value="">✨ Auto-Match Selected Persona Above</option>
+              </select>
+            </div>
+            <div class="sm:col-span-5 space-y-1">
+              <div class="flex items-center justify-between text-[11px] font-bold text-pink-200">
+                <span>⏩ Voice Speed:</span>
+                <span id="voice-rate-readout" class="font-mono text-amber-300">1.04x</span>
+              </div>
+              <input id="voice-rate-slider" type="range" min="0.80" max="1.35" step="0.04" value="1.04"
+                     oninput="updateVoiceRateMultiplier(this.value)" class="w-full cursor-pointer" />
+            </div>
+          </div>
+
+          <div id="dance-recovery-banner" class="hidden p-2.5 rounded-xl bg-violet-500/20 border border-violet-300/40 text-xs text-amber-200">
+            🩰 Post-Dance Recovery Active: Relaxed timers &amp; 8-Count Dance Choreography Anchors enabled!
+          </div>
+        </div>
+
+        <!-- 2. Device & Tesla Mode Switcher -->
+        <div class="p-3.5 rounded-2xl bg-black/30 border border-white/15 space-y-2">
+          <div class="text-xs font-black uppercase tracking-wider text-pink-300">🚗 Device &amp; Tesla Mode</div>
+          <div class="flex flex-wrap gap-2">
+            <button id="global-btn-desk" onclick="setAvailabilityMode('look-watch-write'); toggleSettingsGearModal();" class="mode-switch-btn active-desk px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5">
+              <span>📱</span> Play Mode (Questions &amp; Graphics)
+            </button>
+            <button id="global-btn-drive" onclick="setAvailabilityMode('driving'); toggleSettingsGearModal();" class="mode-switch-btn px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 text-pink-200 border border-white/15">
+              <span>🚗</span> Tesla Audio Co-Pilot (Driving)
+            </button>
+            <button id="global-btn-tesla-screen" onclick="setAvailabilityMode('tesla-screen'); toggleSettingsGearModal();" class="mode-switch-btn px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 text-pink-200 border border-white/15">
+              <span>🖥️</span> Tesla Theater Screen (Parked)
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Switch Game Arena / Tool Tab -->
+        <div class="p-3.5 rounded-2xl bg-black/30 border border-white/15 space-y-2">
+          <div class="text-xs font-black uppercase tracking-wider text-emerald-300">🎮 Switch Game Arena or Lab</div>
+          <div class="flex flex-wrap gap-2">
+            <button id="nav-tab-lww" onclick="switchTab('lww', this)" class="nav-pill active px-3.5 py-2 rounded-xl border border-pink-300 text-xs font-black flex items-center gap-1.5">
+              <span>🗺️</span> 1. Questions &amp; Visual Graphics
+            </button>
+            <button id="nav-tab-simulator" onclick="switchTab('simulator', this)" class="nav-pill px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-black flex items-center gap-1.5">
+              <span>👹</span> 2. Boss Timed Arena (+Clutch)
+            </button>
+            <button id="nav-tab-tesla" onclick="switchTab('tesla', this)" class="nav-pill px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-black flex items-center gap-1.5">
+              <span>🚗</span> 3. Tesla Voice Co-Pilot
+            </button>
+            <button id="nav-tab-desmos" onclick="switchTab('desmos', this)" class="nav-pill px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-black flex items-center gap-1.5">
+              <span>📈</span> 4. Desmos 10s Power-Up
+            </button>
+            <button id="nav-tab-genius" onclick="switchTab('genius', this)" class="nav-pill px-3.5 py-2 rounded-xl border border-amber-400 bg-amber-500/20 text-amber-300 text-xs font-black flex items-center gap-1.5">
+              <span>🎁</span> 5. Gem Vault &amp; 10x Lab
+            </button>
+            <button onclick="toggleSettingsGearModal(); toggleRefModal();" class="jelly-btn px-3.5 py-2 rounded-xl bg-gradient-to-b from-indigo-500 to-indigo-700 text-white text-xs font-black">
+              📐 SAT Formula Cheat Sheet
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Player Level, XP Bar, Streak, Badges & 3 Worlds Selector -->
+        <div class="p-3.5 rounded-2xl bg-black/30 border border-white/15 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 flex-1 min-w-[200px]">
+              <div class="jelly-btn w-10 h-10 rounded-xl bg-gradient-to-b from-amber-300 via-amber-500 to-orange-600 text-slate-950 flex items-center justify-center text-sm font-black shrink-0" id="hud-level-circle">
+                L7
+              </div>
+              <div class="space-y-1 flex-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span id="hud-rank-title" class="font-black text-amber-300">Level 7 • Prima Strategist</span>
+                  <span id="hud-xp-text" class="font-mono font-black text-pink-300">1,450 / 2,400 XP</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-black/50 overflow-hidden border border-white/30 p-0.5">
+                  <div id="hud-xp-bar" class="h-full rounded-full candy-stripe-bar bg-gradient-to-r from-pink-500 via-amber-400 to-emerald-400 transition-all duration-300" style="width: 62%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-black text-amber-300">
+              <span>🔥 <span id="hud-streak-val">12</span>d Streak</span>
+              <span>•</span>
+              <span id="mastery-count-label" class="text-emerald-300">3 Bosses to 1600!</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span id="badge-speed" class="px-2 py-1 rounded-lg bg-black/30 border border-white/15 opacity-50 font-bold">⚡ Speed Badge</span>
+            <span id="badge-assassin" class="px-2 py-1 rounded-lg bg-black/30 border border-white/15 opacity-50 font-bold">🕵️‍♀️ Assassin Badge</span>
+            <span id="badge-feynman" class="px-2 py-1 rounded-lg bg-black/30 border border-white/15 opacity-50 font-bold">🧠 Feynman Badge</span>
+            <span id="badge-boss" class="px-2 py-1 rounded-lg bg-black/30 border border-white/15 opacity-50 font-bold">👑 Boss Badge</span>
             <span id="lww-lesson-pills" class="hidden"></span>
           </div>
-        </div>
 
-        <!-- Post-Dance Recovery Banner (Hidden unless toggled) -->
-        <div id="dance-recovery-banner" class="hidden p-4 rounded-2xl bg-violet-500/20 border-2 border-violet-300/50 text-xs flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <strong class="text-amber-300">🩰 Circadian Post-Dance Recovery Active:</strong> After a 2.5-hour dance rehearsal, heavy timed tests cause burnout. Timers are relaxed to <strong>Zero-Pressure Visual Flow</strong> and <strong>8-Count Choreography Memory Anchors</strong> are highlighted!
+          <!-- 3 World Summary Cards Inside Settings -->
+          <div id="course-curriculum-cards" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1">
+            <!-- Populated dynamically by renderLwwLessonPills() -->
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-violet-600 text-white font-bold">Zero-Stress Visual Mode</span>
-        </div>
-
-        <!-- 🍬 Interactive 9-Node Winding Candy Kingdom Trail (With Biome Zones & Candy-Cane Path) -->
-        <div class="saga-kingdom-backdrop relative p-5 md:p-7 rounded-3xl border-4 border-pink-300/50 overflow-x-auto">
-          <!-- Biome Zone Headers inside the Map -->
-          <div class="min-w-[700px] grid grid-cols-3 gap-3 mb-4 text-center">
-            <div class="px-3 py-1.5 rounded-2xl bg-pink-500/35 border border-pink-200/50 text-xs font-black text-white shadow">
-              🍓 WORLD 1: SYNTHESIS VALLEY (1570→1580)
-            </div>
-            <div class="px-3 py-1.5 rounded-2xl bg-indigo-500/35 border border-indigo-200/50 text-xs font-black text-white shadow">
-              🫐 WORLD 2: GRAMMAR CASTLE (1580→1590)
-            </div>
-            <div class="px-3 py-1.5 rounded-2xl bg-amber-500/35 border border-amber-200/50 text-xs font-black text-white shadow">
-              👑 WORLD 3: VIETA 1600 CITADEL (1590→1600)
-            </div>
-          </div>
-
-          <div id="saga-map-nodes-container" class="min-w-[700px] flex items-center justify-between gap-2 relative z-10 py-4">
-            <!-- Populated dynamically by renderCandySagaMap() -->
-          </div>
-        </div>
-
-        <!-- 3 World Summary Cards Below Map -->
-        <div id="course-curriculum-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          <!-- Populated dynamically by renderLwwLessonPills() -->
         </div>
       </div>
+    </div>
 
-      <!-- Split-Screen: Left = STEP 1 & 2: LEARN THE LESSON & WATCH EXAMPLE, Right = STEP 3: TAKE THE 3-QUESTION MASTERY QUIZ + SCRATCHPAD -->
-      <div id="active-lesson-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- ================================================================= -->
+    <!-- TAB 1: TOP-LEVEL QUESTIONS & GRAPHICS STAGE (ZERO CLUTTER ABOVE)  -->
+    <!-- ================================================================= -->
+    <section id="tab-lww" class="space-y-4 animate-fade-in">
 
-        <!-- LEFT COLUMN: 📖 STEP 1 & 2 — LEARN THE STRATEGY & WATCH 4-STEP EXAMPLE (7 cols) -->
-        <div class="lg:col-span-7 space-y-4">
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 shadow-sm space-y-5 relative overflow-hidden">
-            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500"></div>
+      <!-- TOP ROW: LEFT = ACTIVE QUESTION & BOOSTERS (7 COLS), RIGHT = VISUAL GRAPHICS & SAGA MAP (5 COLS) -->
+      <div id="active-lesson-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-            <!-- Lesson Header -->
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-4">
-              <div>
-                <span id="lww-category-badge" class="text-xs font-bold uppercase tracking-wider text-indigo-500">
-                  R&amp;W Strategy • Expression of Ideas
-                </span>
-                <h2 id="lww-title" class="text-lg md:text-xl font-extrabold text-[var(--foreground)] mt-0.5">
-                  The 'Blind-to-Bullets' Rhetorical Synthesis Hack
-                </h2>
-              </div>
-              <span id="lww-time-badge" class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-500 text-xs font-bold">
-                ⏱ Saves ~3.5 mins / Module
-              </span>
-            </div>
-
-            <!-- 📖 STEP 1: THE 1600 STRATEGY RULE + 🩰 DANCER'S 8-COUNT CHOREOGRAPHY ANCHOR -->
-            <div class="p-4 rounded-2xl bg-indigo-500/5 border border-indigo-500/25 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-500">
-                  📖 STEP 1: LEARN THE 1600 STRATEGY RULE
-                </span>
-                <button onclick="speakCurrentLessonRule()" class="text-xs font-bold text-indigo-500 underline">🔊 Read Rule Aloud</button>
-              </div>
-              <p id="lww-visual-rule" class="text-xs md:text-sm font-semibold text-[var(--foreground)] leading-relaxed">
-                <!-- Populated by JS -->
-              </p>
-              <div class="p-3 rounded-xl bg-violet-500/10 border border-violet-500/25 text-xs flex items-start gap-2">
-                <span class="text-base">🩰</span>
-                <div>
-                  <span class="font-extrabold text-violet-500 uppercase tracking-wider">Dancer's 8-Count Choreography Anchor:</span>
-                  <p id="lww-dance-anchor" class="text-[var(--foreground)] font-medium mt-0.5">
-                    Count 1–2: Spot the Goal Verb ("Contrast/Difference") • Count 3–6: Sweep choices for the Pivot Word ("Whereas/Unlike") • Count 7–8: Lock in &amp; leap to next question (10s Tempo!).
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <!-- 🎬 STEP 2: INTERACTIVE 4-FRAME GUIDED LESSON WALKTHROUGH -->
-            <div class="space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] flex items-center gap-1.5">
-                  <span>🎬</span> STEP 2: WATCH THE 4-STEP SOLVED EXAMPLE
-                </span>
-                <div class="flex items-center gap-1.5">
-                  <button onclick="playAnimatedWalkthrough()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
-                    <span>▶</span> Auto-Play Lesson + Voice
-                  </button>
-                </div>
-              </div>
-
-              <!-- Step Selector Pills (Step 1 -> Step 2 -> Step 3 -> Step 4) -->
-              <div id="watch-step-buttons" class="grid grid-cols-4 gap-2">
-                <button onclick="setWatchStep(0)" class="watch-step-btn active py-2 px-2.5 rounded-xl border border-[var(--border)] text-xs font-bold text-center">
-                  1. The Trap
-                </button>
-                <button onclick="setWatchStep(1)" class="watch-step-btn py-2 px-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-bold text-center">
-                  2. 1600 Filter
-                </button>
-                <button onclick="setWatchStep(2)" class="watch-step-btn py-2 px-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-bold text-center">
-                  3. Cross Out 3
-                </button>
-                <button onclick="setWatchStep(3)" class="watch-step-btn py-2 px-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-bold text-center">
-                  4. 10s Lock-In
-                </button>
-              </div>
-
-              <!-- Animated Chalkboard / Visual Breakdown Viewport -->
-              <div id="watch-board-viewport" class="p-5 rounded-2xl bg-[var(--background)] border-2 border-indigo-500/25 space-y-3 min-h-[190px] flex flex-col justify-between">
-                <!-- Populated dynamically by JS -->
-              </div>
-
-              <!-- Button to advance directly from Lesson to Quiz -->
-              <div class="pt-1 flex items-center justify-between">
-                <span class="text-xs text-[var(--muted-foreground)]">Finished Steps 1 &amp; 2? Prove mastery on the 3-Question Quiz →</span>
-                <button onclick="jumpToLessonQuiz()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm">
-                  📝 Start 3-Question Quiz Now →
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- RIGHT COLUMN: 📝 STEP 3 — CANDY-CRUSH BOOSTED 3-LEVEL QUIZ + HESITATION RADAR + SCRATCHPAD (5 cols) -->
-        <div class="lg:col-span-5 space-y-4">
-          <div id="lesson-quiz-card" class="bg-[var(--card)] border-2 border-indigo-500/30 rounded-3xl p-6 shadow-sm space-y-4">
+        <!-- ============================================================= -->
+        <!-- LEFT COLUMN (7 COLS): 🍬 ACTIVE QUESTION, CHOICES & BOOSTERS  -->
+        <!-- ============================================================= -->
+        <div class="lg:col-span-7 space-y-3">
+          <div id="lesson-quiz-card" class="bg-[var(--card)] border-2 border-indigo-500/30 rounded-3xl p-5 md:p-6 shadow-2xl space-y-4">
+            <!-- Compact Question Header + Level Stepper -->
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
-              <div>
-                <span class="text-xs font-extrabold uppercase tracking-wider text-pink-500">🍬 STEP 3: 3-STAR CRUSH BLITZ QUIZ</span>
-                <h3 class="text-base font-extrabold text-[var(--foreground)]">Earn ⭐⭐⭐ Stars &amp; Crush the Boss for +10 SAT Pts</h3>
+              <div class="flex items-center gap-2">
+                <span id="lww-quiz-progress-badge" class="px-3 py-1 rounded-full bg-pink-500 text-white text-xs font-black shadow">
+                  Saga Level 1 of 9
+                </span>
+                <span id="lww-quiz-difficulty-tag" class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                  ⚡ Level 1 of 3 • Speed Recognition
+                </span>
               </div>
-              <span id="lww-quiz-progress-badge" class="px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-500 text-xs font-extrabold">
-                Question 1 of 3
-              </span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="speakActiveQuizQuestionAndChoices()" class="jelly-btn px-3 py-1.5 rounded-xl bg-gradient-to-b from-indigo-500 to-violet-700 text-white text-xs font-black flex items-center gap-1" title="Read this Question & All 4 Answer Choices out loud!">
+                  🔊 Read Question &amp; Choices
+                </button>
+                <button onclick="spawnLessonQuizClone()" class="jelly-btn px-2.5 py-1.5 rounded-xl bg-gradient-to-b from-emerald-500 to-teal-700 text-white text-xs font-black" title="Generate Fresh Twin Question">
+                  🔄 Twin Q
+                </button>
+              </div>
+            </div>
+
+            <!-- Active Question Stem & 4 Glossy Answer Choices FIRST! -->
+            <div class="p-4 md:p-5 rounded-2xl bg-[var(--background)] border-2 border-pink-400/35 space-y-3.5 shadow-inner">
+              <p id="lww-practice-prompt" class="text-sm md:text-base font-bold text-[var(--foreground)] leading-relaxed"></p>
+              <div id="lww-practice-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+              <div id="lww-practice-feedback" class="hidden p-3.5 rounded-xl text-xs font-semibold space-y-2"></div>
+            </div>
+
+            <!-- 3-Question Level Stepper + 3-Star Speed Bar -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+              <div class="sm:col-span-7 grid grid-cols-3 gap-1.5">
+                <button id="quiz-lvl-btn-0" onclick="selectLessonQuizQuestion(0, true)" class="py-1.5 px-2 rounded-lg border border-indigo-500 bg-indigo-500/10 text-indigo-500 text-xs font-bold text-center">
+                  Q1: Speed Check
+                </button>
+                <button id="quiz-lvl-btn-1" onclick="selectLessonQuizQuestion(1, true)" class="py-1.5 px-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] text-xs font-bold text-center">
+                  Q2: Trap Spotter
+                </button>
+                <button id="quiz-lvl-btn-2" onclick="selectLessonQuizQuestion(2, true)" class="py-1.5 px-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] text-xs font-bold text-center">
+                  Q3: 800 Boss
+                </button>
+              </div>
+              <div class="sm:col-span-5 p-2 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-extrabold text-[var(--foreground)]">⏱️ 3-Star Pace</span>
+                  <span id="hesitation-timer-readout" class="font-mono font-extrabold text-emerald-500">0.0s • ⭐⭐⭐</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-[var(--card)] overflow-hidden border border-[var(--border)]">
+                  <div id="hesitation-progress-bar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 10%"></div>
+                </div>
+              </div>
             </div>
 
             <!-- 🍭 CANDY CRUSH POWER-UP BOOSTERS INVENTORY BAR -->
             <div class="p-3 rounded-2xl bg-gradient-to-r from-pink-500/10 via-amber-500/10 to-indigo-500/10 border border-pink-500/25 space-y-2">
               <div class="flex items-center justify-between text-xs">
-                <span class="font-black uppercase tracking-wider text-pink-500">🍭 Tap a Candy Booster Power-Up:</span>
-                <span id="active-booster-status" class="font-bold text-amber-500">Ready!</span>
+                <span class="font-black uppercase tracking-wider text-pink-400">🍭 Tap a Candy Booster Power-Up:</span>
+                <span id="active-booster-status" class="font-bold text-amber-400">Ready!</span>
               </div>
               <div class="grid grid-cols-4 gap-1.5">
                 <button onclick="useCandyBooster('hammer')" class="booster-btn p-2 rounded-xl bg-[var(--card)] border border-pink-500/30 text-center space-y-0.5" title="Smash & Eliminate 1 Wrong Trap Choice!">
@@ -774,57 +804,14 @@
               </div>
             </div>
 
-            <!-- ⏱️ UPGRADE #3: LIVE HESITATION RADAR & 1600 PACE TIMER BAR -->
-            <div class="p-3 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-extrabold text-[var(--foreground)] flex items-center gap-1.5">
-                  <span>⏱️</span> 3-Star Speed Bar (⭐⭐⭐ ≤15s)
-                </span>
-                <span id="hesitation-timer-readout" class="font-mono font-extrabold text-emerald-500">0.0s • ⭐⭐⭐ Pace</span>
-              </div>
-              <div class="w-full h-2.5 rounded-full bg-[var(--card)] overflow-hidden border border-[var(--border)]">
-                <div id="hesitation-progress-bar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 10%"></div>
-              </div>
-            </div>
-
-            <!-- 3-Question Level Stepper (Level 1 -> Level 2 -> Level 3 Boss) -->
-            <div class="grid grid-cols-3 gap-1.5">
-              <button id="quiz-lvl-btn-0" onclick="selectLessonQuizQuestion(0)" class="py-1.5 px-2 rounded-lg border border-indigo-500 bg-indigo-500/10 text-indigo-500 text-xs font-bold text-center">
-                Q1: Speed Check
-              </button>
-              <button id="quiz-lvl-btn-1" onclick="selectLessonQuizQuestion(1)" class="py-1.5 px-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] text-xs font-bold text-center">
-                Q2: Trap Spotter
-              </button>
-              <button id="quiz-lvl-btn-2" onclick="selectLessonQuizQuestion(2)" class="py-1.5 px-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] text-xs font-bold text-center">
-                Q3: 800 Boss
-              </button>
-            </div>
-
-            <!-- Active Quiz Question Box -->
-            <div class="p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span id="lww-quiz-difficulty-tag" class="text-xs font-bold uppercase tracking-wider text-indigo-500">
-                  ⚡ Level 1 of 3 • 700-Level Speed Recognition
-                </span>
-                <div class="flex items-center gap-2">
-                  <button onclick="speakActiveQuizQuestionAndChoices()" class="jelly-btn px-2.5 py-1 rounded-xl bg-gradient-to-b from-indigo-500 to-violet-700 text-white text-[11px] font-black flex items-center gap-1" title="Read this Question & All 4 Answer Choices out loud!">
-                    🔊 Read Question &amp; Choices
-                  </button>
-                  <button onclick="spawnLessonQuizClone()" class="text-xs font-bold text-indigo-500 hover:underline">
-                    🔄 New Twin Question
-                  </button>
-                </div>
-              </div>
-              <p id="lww-practice-prompt" class="text-xs md:text-sm font-semibold text-[var(--foreground)] leading-relaxed"></p>
-              <div id="lww-practice-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-              <div id="lww-practice-feedback" class="hidden p-3.5 rounded-xl text-xs font-semibold space-y-2"></div>
-            </div>
-
-            <!-- Interactive Grid Canvas for Handwriting / Equations / Apple Pencil -->
-            <div class="pt-2 border-t border-[var(--border)] space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">✍️ Scratchpad &amp; Notes (Work Out the Problem)</span>
-                <div class="flex items-center gap-1.5">
+            <!-- Collapsible Scratchpad & Notes Drawer -->
+            <details class="pt-1 border-t border-[var(--border)]">
+              <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] hover:text-white flex items-center justify-between py-1">
+                <span>✍️ Open Scratchpad &amp; Personal Notes</span>
+                <span id="notes-save-indicator" class="text-emerald-400 font-semibold text-[11px]">✓ Saved</span>
+              </summary>
+              <div class="pt-2 space-y-2">
+                <div class="flex items-center justify-end gap-1.5">
                   <button onclick="setLwwPen('#6366f1')" class="w-4 h-4 rounded-full bg-indigo-500 ring-2 ring-offset-1 ring-indigo-500/40" title="Indigo Ink"></button>
                   <button onclick="setLwwPen('#10b981')" class="w-4 h-4 rounded-full bg-emerald-500" title="Emerald Ink"></button>
                   <button onclick="setLwwPen('#f59e0b')" class="w-4 h-4 rounded-full bg-amber-500" title="Amber Ink"></button>
@@ -833,21 +820,93 @@
                     Clear Ink
                   </button>
                 </div>
-              </div>
-              <canvas id="lww-write-canvas" width="520" height="160" class="w-full h-36 rounded-2xl bg-[var(--background)] grid-paper border border-[var(--border)] cursor-crosshair"></canvas>
-
-              <!-- Persistent Strategy Cheat-Sheet Notes (Auto-Saved to localStorage) -->
-              <div class="space-y-1">
-                <div class="flex items-center justify-between text-xs">
-                  <label for="lww-notes-area" class="font-bold text-[var(--foreground)]">📝 Addison's Personal Takeaway Note:</label>
-                  <span id="notes-save-indicator" class="text-emerald-500 font-semibold">✓ Saved</span>
-                </div>
+                <canvas id="lww-write-canvas" width="520" height="140" class="w-full h-32 rounded-2xl bg-[var(--background)] grid-paper border border-[var(--border)] cursor-crosshair"></canvas>
                 <textarea id="lww-notes-area" rows="2" oninput="saveAddisonNotes(this.value)"
                           placeholder="Write your 1-sentence shortcut rule here..."
                           class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-indigo-500"></textarea>
               </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- ============================================================= -->
+        <!-- RIGHT COLUMN (5 COLS): 🎬 VISUAL GRAPHIC BOARD & SAGA MAP     -->
+        <!-- ============================================================= -->
+        <div class="lg:col-span-5 space-y-3">
+
+          <!-- 🎬 INTERACTIVE 4-FRAME VISUAL GRAPHIC BREAKDOWN -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-5 shadow-2xl space-y-3.5 relative overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+              <div>
+                <span id="lww-category-badge" class="text-[11px] font-bold uppercase tracking-wider text-pink-300">
+                  R&amp;W Strategy • Expression of Ideas
+                </span>
+                <h2 id="lww-title" class="text-sm md:text-base font-extrabold text-[var(--foreground)]">
+                  The 'Blind-to-Bullets' Rhetorical Synthesis Hack
+                </h2>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span id="lww-time-badge" class="hidden sm:inline px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">
+                  ⏱ Saves ~3.5m
+                </span>
+                <button onclick="playAnimatedWalkthrough()" class="jelly-btn px-3 py-1.5 rounded-xl bg-gradient-to-b from-indigo-500 to-violet-700 text-white text-xs font-black flex items-center gap-1">
+                  <span>▶</span> Play Graphic + Voice
+                </button>
+              </div>
+            </div>
+
+            <!-- 4-Frame Graphic Step Selector Pills -->
+            <div id="watch-step-buttons" class="grid grid-cols-4 gap-1.5">
+              <button onclick="setWatchStep(0)" class="watch-step-btn active py-1.5 px-2 rounded-xl border border-[var(--border)] text-[11px] font-bold text-center">
+                1. The Trap
+              </button>
+              <button onclick="setWatchStep(1)" class="watch-step-btn py-1.5 px-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[11px] font-bold text-center">
+                2. 1600 Filter
+              </button>
+              <button onclick="setWatchStep(2)" class="watch-step-btn py-1.5 px-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[11px] font-bold text-center">
+                3. Cross Out 3
+              </button>
+              <button onclick="setWatchStep(3)" class="watch-step-btn py-1.5 px-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[11px] font-bold text-center">
+                4. 10s Lock-In
+              </button>
+            </div>
+
+            <!-- Animated Chalkboard / Visual Breakdown Viewport -->
+            <div id="watch-board-viewport" class="p-4 rounded-2xl bg-[var(--background)] border-2 border-indigo-500/30 space-y-2.5 min-h-[175px] flex flex-col justify-between">
+              <!-- Populated dynamically by JS -->
+            </div>
+
+            <!-- Collapsible Core Rule & Dancer's 8-Count Choreography Anchor -->
+            <details class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 text-xs">
+              <summary class="cursor-pointer font-extrabold uppercase tracking-wider text-indigo-300 flex items-center justify-between">
+                <span>📖 1600 Rule &amp; 🩰 8-Count Dance Anchor</span>
+                <button onclick="event.stopPropagation(); speakCurrentLessonRule();" class="text-[11px] font-bold text-amber-300 underline">🔊 Read Rule</button>
+              </summary>
+              <div class="pt-2 space-y-2">
+                <p id="lww-visual-rule" class="text-xs font-semibold text-[var(--foreground)] leading-relaxed"></p>
+                <div class="p-2.5 rounded-xl bg-violet-500/15 border border-violet-400/30 text-xs flex items-start gap-2">
+                  <span>🩰</span>
+                  <p id="lww-dance-anchor" class="text-[var(--foreground)] font-medium"></p>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <!-- 🗺️ COMPACT 9-NODE CANDY KINGDOM SAGA MAP -->
+          <div class="bg-[var(--card)] rounded-3xl p-4 shadow-2xl space-y-2.5 relative overflow-hidden">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black uppercase tracking-wider text-amber-300">
+                🍓 9-Level Candy Saga Map (Tap Any Node)
+              </span>
+              <span class="text-[11px] font-bold text-pink-200">3 Worlds → 1600</span>
+            </div>
+            <div class="saga-kingdom-backdrop relative p-3.5 rounded-2xl border-2 border-pink-300/50 overflow-x-auto">
+              <div id="saga-map-nodes-container" class="min-w-[540px] flex items-center justify-between gap-1.5 relative z-10 py-2">
+                <!-- Populated dynamically by renderCandySagaMap() -->
+              </div>
             </div>
           </div>
+
         </div>
 
       </div>
@@ -2937,8 +2996,7 @@
           speakTextOutLoud(`World ${currentLessonIdx + 1} Boss Crushed! Plus 10 projected S A T points unlocked! ${chosen.spokenFeedback}`);
         } else {
           awardGamificationReward(75, 35, `Level Solved in ${solvedSecs}s (${"⭐".repeat(starsEarned)})!`);
-          const calloutWords = ["Sweet!", "Tasty!", "Delicious!", "Sugar Crush!", "Divine 1600 Frenzy!"][Math.min(4, Math.max(0, addisonCombo - 1))];
-          speakTextOutLoud(`${calloutWords} ${starsEarned} Stars! ${chosen.spokenFeedback}`);
+          speakTextOutLoud(`Sweet! ${starsEarned} Stars! ${chosen.spokenFeedback}`);
         }
         doubleRushActiveOnCurrentQ = false;
         renderLwwLessonPills();
@@ -3198,27 +3256,469 @@
         .trim();
     }
 
-    function speakTextOutLoud(text) {
-      if (!masterSoundEnabled) return;
-      if (!('speechSynthesis' in window)) {
-        showToast("Speech synthesis unavailable in this browser");
+    const voicePersonas = {
+      ava: {
+        id: 'ava',
+        edgeVoice: 'en-US-AvaNeural',
+        shortLabel: '🩰 Ava (US)',
+        fullTitle: '🩰 Ava • Prima Sister (US Female)',
+        elevenLabsVoiceId: 'cgSgspJ2msm6clMCkdW9', // Jessica (Young Expressive US Female)
+        rate: 1.0,
+        pitch: 1.04,
+        langRegex: /en(-|_)(US)/i,
+        nameRegex: /Ava|Google US English|Samantha|Allison|Siri|Victoria|Zoe/i,
+        sample: "Hey Addison! I'm Ava, your Prima Sister Coach. Let's crush every S A T trap in 10 seconds!"
+      },
+      emma: {
+        id: 'emma',
+        edgeVoice: 'en-US-EmmaNeural',
+        shortLabel: '👑 Emma (US)',
+        fullTitle: '👑 Emma • 1600 Ivy Strategist (US Female)',
+        elevenLabsVoiceId: '21m00Tcm4TlvDq8ikWAM', // Rachel (Crisp Confident US Female)
+        rate: 1.0,
+        pitch: 1.02,
+        langRegex: /en(-|_)(US)/i,
+        nameRegex: /Google US English|Ava|Samantha|Allison|Victoria/i,
+        sample: "Hi Addison! I'm Emma, your 1600 Ivy Strategist. Remember: semicolon equals period, every single time!"
+      },
+      aria: {
+        id: 'aria',
+        edgeVoice: 'en-US-AriaNeural',
+        shortLabel: '⚡ Aria (US)',
+        fullTitle: '⚡ Aria • Hype Arcade Host (US Female)',
+        elevenLabsVoiceId: 'EXAVITQu4vr4xnSDxMaL', // Sarah (Upbeat US Female)
+        rate: 1.04,
+        pitch: 1.06,
+        langRegex: /en(-|_)(US)/i,
+        nameRegex: /Google US English|Samantha|Ava|Allison/i,
+        sample: "Sugar Crush mode activated! I'm Aria, your 1600 Blitz Host! Let's lock in those 3 stars!"
+      },
+      jenny: {
+        id: 'jenny',
+        edgeVoice: 'en-US-JennyNeural',
+        shortLabel: '🍭 Jenny (US)',
+        fullTitle: '🍭 Jenny • Sweet Encourager (US Female)',
+        elevenLabsVoiceId: 'FGY2WhTYpPnrIDTdsKH5', // Laura (Warm Friendly US Female)
+        rate: 1.0,
+        pitch: 1.04,
+        langRegex: /en(-|_)(US)/i,
+        nameRegex: /Allison|Ava|Samantha|Google US English/i,
+        sample: "Hey Addison! I'm Jenny. Skip those long bullet points and match the goal verb in 10 seconds!"
+      },
+      michelle: {
+        id: 'michelle',
+        edgeVoice: 'en-US-MichelleNeural',
+        shortLabel: '🎯 Michelle (US)',
+        fullTitle: '🎯 Michelle • Calm Precision (US Female)',
+        elevenLabsVoiceId: 'XrExE9yKIg1WjnnlVkGX', // Matilda (Poised Articulate US Female)
+        rate: 1.0,
+        pitch: 1.0,
+        langRegex: /en(-|_)(US)/i,
+        nameRegex: /Victoria|Ava|Samantha|Google US English/i,
+        sample: "Hello Addison! I'm Michelle. Use Vieta's negative b over a and Desmos regression to save 14 minutes on Module 2!"
+      },
+      ana: {
+        id: 'ana',
+        edgeVoice: 'en-US-AnaNeural',
+        shortLabel: '🧘‍♀️ Ana (US)',
+        fullTitle: '🧘‍♀️ Ana • Zen Post-Dance (US Female)',
+        elevenLabsVoiceId: 'pFZP5JQG7iQjIQuC4Bku', // Lily (Soothing Gentle Female)
+        rate: 0.96,
+        pitch: 1.02,
+        langRegex: /en(-|_)(US)/i,
+        nameRegex: /Ava|Allison|Samantha|Google US English/i,
+        sample: "Take a deep breath after dance rehearsal, Addison. I'm Ana—zero stress, smooth 8-count flow all the way to 1600."
+      }
+    };
+
+    const voicePersonaOrder = ['ava', 'emma', 'aria', 'jenny', 'michelle', 'ana'];
+    let currentVoicePersonaKey = 'ava';
+    let customSystemVoiceURI = '';
+    let customVoiceRateOverride = null;
+    let elevenLabsApiKey = '';
+    let elevenLabsCustomVoiceId = '';
+    let activeElevenLabsAudio = null;
+    const elevenLabsAudioCache = new Map();
+
+    // Deterministic FNV-1a 32-bit hex hash (matches Python pre-generated Neural Female American MP3s in ./audio/<voice>/<hash>.mp3)
+    function hashSpeechText(str) {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 0x01000193) >>> 0;
+      }
+      return ('00000000' + h.toString(16)).slice(-8);
+    }
+
+    function initElevenLabsFromStorageOrHash() {
+      try {
+        // Check if magic link hash contains #elkey=...
+        if (window.location.hash && window.location.hash.includes('elkey=')) {
+          const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+          const importedKey = hashParams.get('elkey');
+          const importedVoice = hashParams.get('elvoice');
+          if (importedKey) {
+            localStorage.setItem('addison_1600_elevenlabs_key', importedKey.trim());
+          }
+          if (importedVoice) {
+            localStorage.setItem('addison_1600_elevenlabs_voice', importedVoice.trim());
+          }
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        elevenLabsApiKey = localStorage.getItem('addison_1600_elevenlabs_key') || '';
+        elevenLabsCustomVoiceId = localStorage.getItem('addison_1600_elevenlabs_voice') || '';
+        const keyInput = document.getElementById('elevenlabs-api-key-input');
+        const voiceInput = document.getElementById('elevenlabs-custom-voice-id');
+        if (keyInput && elevenLabsApiKey) keyInput.value = elevenLabsApiKey;
+        if (voiceInput && elevenLabsCustomVoiceId) voiceInput.value = elevenLabsCustomVoiceId;
+        updateElevenLabsBadgeUI();
+      } catch (e) {}
+    }
+
+    function updateElevenLabsBadgeUI() {
+      const badge = document.getElementById('elevenlabs-status-badge');
+      if (!badge) return;
+      if (elevenLabsApiKey) {
+        badge.className = "px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 text-[10px] font-black";
+        badge.textContent = "🟢 ElevenLabs Flash v2.5 Connected!";
+      } else {
+        badge.className = "px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-bold";
+        badge.textContent = "🟢 Studio Neural US Female Audio Active (+Optional ElevenLabs Key)";
+      }
+    }
+
+    function saveElevenLabsConfigAndTest() {
+      const keyInput = document.getElementById('elevenlabs-api-key-input');
+      const voiceInput = document.getElementById('elevenlabs-custom-voice-id');
+      elevenLabsApiKey = (keyInput ? keyInput.value : '').trim();
+      elevenLabsCustomVoiceId = (voiceInput ? voiceInput.value : '').trim();
+      try {
+        if (elevenLabsApiKey) localStorage.setItem('addison_1600_elevenlabs_key', elevenLabsApiKey);
+        else localStorage.removeItem('addison_1600_elevenlabs_key');
+        if (elevenLabsCustomVoiceId) localStorage.setItem('addison_1600_elevenlabs_voice', elevenLabsCustomVoiceId);
+        else localStorage.removeItem('addison_1600_elevenlabs_voice');
+      } catch (e) {}
+      updateElevenLabsBadgeUI();
+      updateVoicePersonaUI();
+      if (!elevenLabsApiKey) {
+        showToast("Enter your ElevenLabs API Key (sk_...) first to test ElevenLabs!");
         return;
       }
+      const p = voicePersonas[currentVoicePersonaKey] || voicePersonas.ava;
+      speakTextOutLoud(p.sample);
+      showToast(`✨ Connected ElevenLabs Neural Voice (${p.fullTitle})!`);
+    }
+
+    function clearElevenLabsConfig() {
+      elevenLabsApiKey = '';
+      elevenLabsCustomVoiceId = '';
       try {
-        window.speechSynthesis.cancel();
+        localStorage.removeItem('addison_1600_elevenlabs_key');
+        localStorage.removeItem('addison_1600_elevenlabs_voice');
+      } catch (e) {}
+      const keyInput = document.getElementById('elevenlabs-api-key-input');
+      const voiceInput = document.getElementById('elevenlabs-custom-voice-id');
+      if (keyInput) keyInput.value = '';
+      if (voiceInput) voiceInput.value = '';
+      updateElevenLabsBadgeUI();
+      updateVoicePersonaUI();
+      showToast("Cleared ElevenLabs key — using built-in browser voices");
+    }
+
+    function copyMagicElevenLabsLinkForAddison() {
+      const keyInput = document.getElementById('elevenlabs-api-key-input');
+      const key = (keyInput && keyInput.value.trim()) || elevenLabsApiKey;
+      if (!key) {
+        showToast("Paste your ElevenLabs API Key in the box first, then click Copy Magic Link!");
+        return;
+      }
+      const base = window.location.origin + window.location.pathname;
+      const magicUrl = `${base}#elkey=${encodeURIComponent(key)}${elevenLabsCustomVoiceId ? '&elvoice=' + encodeURIComponent(elevenLabsCustomVoiceId) : ''}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(magicUrl);
+      }
+      showToast("📲 Copied Private Magic Link! Text it to Addison — her phone will auto-load ElevenLabs voices!");
+    }
+
+    function populateSystemVoiceDropdown() {
+      if (!('speechSynthesis' in window)) return;
+      const sel = document.getElementById('custom-system-voice-select');
+      if (!sel) return;
+      const allVoices = window.speechSynthesis.getVoices() || [];
+      // Filter strictly to American English (en-US) Female voices
+      const usFemaleVoices = allVoices.filter(v =>
+        /en(-|_)?US/i.test(v.lang) &&
+        !/Alex|Fred|Daniel|Oliver|Aaron|Arthur|Albert|Bruce|Junior|Ralph|Zarvox|Trinoids|Boing|Bad News|Bahh|Bells|Cellos|Deranged|Good News|Hysterical|Pipe Organ|Whisper|Wobble|Eddy|Reed|Rocko|Grandpa|Rishi|Gordon|Lee/i.test(v.name)
+      );
+      const list = usFemaleVoices.length > 0 ? usFemaleVoices : allVoices.filter(v => /en(-|_)?US/i.test(v.lang));
+      if (list.length === 0) return;
+
+      const p = voicePersonas[currentVoicePersonaKey] || voicePersonas.ava;
+      const currentVal = customSystemVoiceURI;
+      sel.innerHTML = `<option value="">✨ Studio Neural Audio: ${p.fullTitle}</option>` +
+        list.map(v => `<option value="${v.voiceURI}" ${v.voiceURI === currentVal ? 'selected' : ''}>🎙️ ${v.name} (US Female)</option>`).join('');
+    }
+
+    if ('speechSynthesis' in window) {
+      populateSystemVoiceDropdown();
+      if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+        window.speechSynthesis.onvoiceschanged = populateSystemVoiceDropdown;
+      }
+    }
+
+    function updateVoicePersonaUI() {
+      const p = voicePersonas[currentVoicePersonaKey] || voicePersonas.ava;
+      const quickLbl = document.getElementById('quick-voice-label');
+      if (quickLbl) quickLbl.textContent = p.shortLabel;
+      const pill = document.getElementById('settings-active-voice-pill');
+      if (pill) {
+        pill.textContent = customSystemVoiceURI
+          ? `Active: 🎧 Custom Device Voice`
+          : `Active: ${p.fullTitle}`;
+      }
+      voicePersonaOrder.forEach(k => {
+        const card = document.getElementById('voice-card-' + k);
+        if (!card) return;
+        if (k === currentVoicePersonaKey && !customSystemVoiceURI) {
+          card.className = "p-2.5 rounded-xl border-2 border-amber-400 bg-amber-500/20 text-left space-y-0.5 transition shadow";
+        } else {
+          card.className = "p-2.5 rounded-xl border border-white/15 bg-black/30 hover:border-pink-400 text-left space-y-0.5 transition";
+        }
+      });
+      populateSystemVoiceDropdown();
+    }
+
+    function selectVoicePersona(key, speakSample = true) {
+      if (!voicePersonas[key]) return;
+      currentVoicePersonaKey = key;
+      customSystemVoiceURI = '';
+      const p = voicePersonas[key];
+      customVoiceRateOverride = p.rate;
+      const slider = document.getElementById('voice-rate-slider');
+      const readout = document.getElementById('voice-rate-readout');
+      if (slider) slider.value = String(p.rate);
+      if (readout) readout.textContent = `${p.rate.toFixed(2)}x`;
+      masterSoundEnabled = true;
+      updateVoicePersonaUI();
+      playGraphicSfx('chime');
+      if (speakSample) {
+        speakTextOutLoud(p.sample);
+        showToast(`🎙️ Switched Voice to ${p.fullTitle}!`);
+      }
+    }
+
+    function cycleVoicePersonaQuick() {
+      const idx = voicePersonaOrder.indexOf(currentVoicePersonaKey);
+      const nextKey = voicePersonaOrder[(idx + 1) % voicePersonaOrder.length];
+      selectVoicePersona(nextKey, true);
+    }
+
+    function selectCustomSystemVoice(voiceURI) {
+      customSystemVoiceURI = voiceURI || '';
+      masterSoundEnabled = true;
+      updateVoicePersonaUI();
+      playGraphicSfx('chime');
+      if (customSystemVoiceURI) {
+        const voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [];
+        const found = voices.find(v => v.voiceURI === customSystemVoiceURI);
+        const vName = found ? found.name : 'Custom Voice';
+        speakTextOutLoud(`Hello Addison! Now speaking with ${vName}. Ready to crush your next 1600 question!`);
+        showToast(`🎧 Selected Device Voice: ${vName}`);
+      } else {
+        selectVoicePersona(currentVoicePersonaKey, true);
+      }
+    }
+
+    function updateVoiceRateMultiplier(val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      customVoiceRateOverride = num;
+      const readout = document.getElementById('voice-rate-readout');
+      if (readout) readout.textContent = `${num.toFixed(2)}x`;
+    }
+
+    function scoreVoiceNaturalness(v, persona) {
+      let score = 0;
+      if (persona.langRegex.test(v.lang)) score += 40;
+      else if (/^en/i.test(v.lang)) score += 15;
+      if (persona.nameRegex.test(v.name)) score += 35;
+      // Strongly prefer Neural / Natural / Enhanced / Premium / Siri / Google Cloud voices over compact OS synth
+      if (/Natural|Neural|Online|Premium|Enhanced|Siri/i.test(v.name)) score += 50;
+      if (/Google US English|Google UK English/i.test(v.name)) score += 45;
+      if (v.localService === false) score += 25;
+      return score;
+    }
+
+    function resolvePreferredSpeechVoice(voices, persona) {
+      if (!voices || voices.length === 0) return null;
+      if (customSystemVoiceURI) {
+        const customMatch = voices.find(v => v.voiceURI === customSystemVoiceURI || v.name === customSystemVoiceURI);
+        if (customMatch) return customMatch;
+      }
+      const enVoices = voices.filter(v => /^en/i.test(v.lang));
+      const pool = enVoices.length > 0 ? enVoices : voices;
+      let best = pool[0];
+      let bestScore = -1;
+      for (const v of pool) {
+        const sc = scoreVoiceNaturalness(v, persona);
+        if (sc > bestScore) {
+          bestScore = sc;
+          best = v;
+        }
+      }
+      return best;
+    }
+
+    async function speakWithElevenLabsNeural(cleanedText, persona) {
+      const voiceId = elevenLabsCustomVoiceId || persona.elevenLabsVoiceId || 'cgSgspJ2msm6clMCkdW9';
+      const cacheKey = `${voiceId}::${cleanedText}`;
+      const wf = document.getElementById('voice-waveform');
+      const lbl = document.getElementById('voice-state-label');
+
+      if (activeElevenLabsAudio) {
+        try {
+          activeElevenLabsAudio.pause();
+          activeElevenLabsAudio.currentTime = 0;
+        } catch (e) {}
+      }
+
+      let audioUrl = elevenLabsAudioCache.get(cacheKey);
+      if (!audioUrl) {
+        const resp = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`, {
+          method: 'POST',
+          headers: {
+            'xi-api-key': elevenLabsApiKey,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            text: cleanedText,
+            model_id: 'eleven_flash_v2_5',
+            voice_settings: {
+              stability: 0.48,
+              similarity_boost: 0.80,
+              style: 0.35,
+              use_speaker_boost: true
+            }
+          })
+        });
+        if (!resp.ok) {
+          throw new Error(`ElevenLabs HTTP ${resp.status}`);
+        }
+        const blob = await resp.blob();
+        audioUrl = URL.createObjectURL(blob);
+        elevenLabsAudioCache.set(cacheKey, audioUrl);
+      }
+
+      const audio = new Audio(audioUrl);
+      audio.playbackRate = customVoiceRateOverride || 1.0;
+      activeElevenLabsAudio = audio;
+      audio.onplay = () => {
+        if (wf) wf.classList.add('speaking');
+        if (lbl) lbl.textContent = "ElevenLabs AI Speaking...";
+      };
+      audio.onended = () => {
+        if (wf) wf.classList.remove('speaking');
+        if (lbl) lbl.textContent = "Coach Ready";
+      };
+      await audio.play();
+    }
+
+    async function speakWithPrebakedNeuralMp3(cleanedText, persona) {
+      const h = hashSpeechText(cleanedText);
+      const voiceKey = persona.id || 'ava';
+      const primaryPath = `./audio/${voiceKey}/${h}.mp3`;
+      const fallbackAvaPath = `./audio/ava/${h}.mp3`;
+      const wf = document.getElementById('voice-waveform');
+      const lbl = document.getElementById('voice-state-label');
+
+      if (activeElevenLabsAudio) {
+        try {
+          activeElevenLabsAudio.pause();
+          activeElevenLabsAudio.currentTime = 0;
+        } catch (e) {}
+      }
+
+      function tryPlayUrl(url) {
+        return new Promise((resolve, reject) => {
+          const audio = new Audio(url);
+          audio.playbackRate = customVoiceRateOverride || persona.rate || 1.0;
+          activeElevenLabsAudio = audio;
+          audio.oncanplaythrough = () => {
+            audio.play().then(resolve).catch(reject);
+          };
+          audio.onplay = () => {
+            if (wf) wf.classList.add('speaking');
+            if (lbl) lbl.textContent = `${persona.shortLabel} Speaking...`;
+          };
+          audio.onended = () => {
+            if (wf) wf.classList.remove('speaking');
+            if (lbl) lbl.textContent = "Coach Ready";
+          };
+          audio.onerror = () => reject(new Error('Missing MP3: ' + url));
+          audio.load();
+        });
+      }
+
+      try {
+        await tryPlayUrl(primaryPath);
+      } catch (err) {
+        if (voiceKey !== 'ava') {
+          await tryPlayUrl(fallbackAvaPath);
+        } else {
+          throw err;
+        }
+      }
+    }
+
+    function speakTextOutLoud(text) {
+      if (!masterSoundEnabled) return;
+      const cleaned = formatMathAndTextForSpeech(text);
+      if (!cleaned) return;
+      const persona = voicePersonas[currentVoicePersonaKey] || voicePersonas.ava;
+
+      // Stop any ongoing speech
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (activeElevenLabsAudio) {
+        try {
+          activeElevenLabsAudio.pause();
+          activeElevenLabsAudio.currentTime = 0;
+        } catch (e) {}
+      }
+
+      // 1. If ElevenLabs API Key is configured, use ElevenLabs Flash v2.5 Neural Voice!
+      if (elevenLabsApiKey) {
+        speakWithElevenLabsNeural(cleaned, persona).catch(() => {
+          speakWithPrebakedNeuralMp3(cleaned, persona).catch(() => {
+            speakWithBrowserNeuralFallback(cleaned, persona);
+          });
+        });
+        return;
+      }
+
+      // 2. Play Studio-Grade Pre-Generated Neural Female American MP3 (./audio/<voice>/<hash>.mp3)!
+      if (!customSystemVoiceURI) {
+        speakWithPrebakedNeuralMp3(cleaned, persona).catch(() => {
+          speakWithBrowserNeuralFallback(cleaned, persona);
+        });
+        return;
+      }
+
+      // 3. Fallback to US Female browser voice only if custom device voice selected or dynamic text
+      speakWithBrowserNeuralFallback(cleaned, persona);
+    }
+
+    function speakWithBrowserNeuralFallback(cleaned, persona) {
+      if (!('speechSynthesis' in window)) return;
+      try {
         if (window.speechSynthesis.paused) {
           window.speechSynthesis.resume();
         }
-        const cleaned = formatMathAndTextForSpeech(text);
-        if (!cleaned) return;
         const utter = new SpeechSynthesisUtterance(cleaned);
         const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        const preferredVoice = voices.find(v =>
-          /en(-|_)(US|GB)/i.test(v.lang) && /Samantha|Ava|Allison|Natural|Google US English|Karen|Siri/i.test(v.name)
-        ) || voices.find(v => /en(-|_)/i.test(v.lang));
-        if (preferredVoice) utter.voice = preferredVoice;
-        utter.rate = 1.03;
-        utter.pitch = 1.03;
+        const chosenVoice = resolvePreferredSpeechVoice(voices, persona);
+        if (chosenVoice) utter.voice = chosenVoice;
+        utter.rate = customVoiceRateOverride || persona.rate || 1.0;
+        utter.pitch = persona.pitch || 1.03;
         utter.volume = 1.0;
         const wf = document.getElementById('voice-waveform');
         const lbl = document.getElementById('voice-state-label');
@@ -3239,11 +3739,10 @@
       const qObj = activeQuizClone || bank[currentQuizQuestionIdx];
       if (!qObj) return;
       const globalLvl = currentLessonIdx * 3 + currentQuizQuestionIdx + 1;
-      const activeChoicesText = qObj.choices
-        .filter(c => !smashedLettersOnCurrentQ.has(c.letter))
+      const allChoicesText = qObj.choices
         .map(c => `Option ${c.letter}: ${c.label}.`)
         .join(' ');
-      speakTextOutLoud(`Saga Level ${globalLvl}. ${qObj.prompt} ${activeChoicesText}`);
+      speakTextOutLoud(`Saga Level ${globalLvl}. ${qObj.prompt} ${allChoicesText}`);
     }
 
     function speakActiveSimQuestionAndChoices() {
@@ -3571,6 +4070,7 @@
     let timerInterval = null;
 
     function initApp() {
+      initElevenLabsFromStorageOrHash();
       loadLwwLesson(0);
       initLwwWriteCanvas();
       renderDriveLesson();
@@ -3602,6 +4102,12 @@
       window.__toastTimer = setTimeout(() => banner.classList.add('hidden'), 2600);
     }
 
+    function toggleSettingsGearModal() {
+      const modal = document.getElementById('settings-gear-modal');
+      if (modal) modal.classList.toggle('hidden');
+      playGraphicSfx('pop');
+    }
+
     function switchTab(tabId, btnEl) {
       ['lww', 'tesla', 'simulator', 'desmos', 'genius'].forEach(id => {
         const el = document.getElementById('tab-' + id);
@@ -3617,6 +4123,13 @@
       if (btnEl) {
         btnEl.classList.add('active');
         btnEl.classList.remove('bg-[var(--background)]');
+      }
+      const settingsModal = document.getElementById('settings-gear-modal');
+      if (settingsModal) settingsModal.classList.add('hidden');
+
+      const backBtn = document.getElementById('btn-back-to-main-play');
+      if (backBtn) {
+        backBtn.classList.toggle('hidden', tabId === 'lww');
       }
       if (tabId === 'desmos') {
         updateDesmosGraph(document.getElementById('slider-k').value);
